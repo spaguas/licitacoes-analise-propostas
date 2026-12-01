@@ -70,7 +70,7 @@ export function Seguranca() {
         <Indicador titulo="Força bruta" valor={h.forca_bruta} gravidade="alta" dica="Muitas senhas erradas seguidas" />
         <Indicador titulo="Injeções" valor={h.injecoes} gravidade="alta" dica="SQL, scripts, caminhos de arquivo ou comandos na URL ou nos campos" />
         <Indicador titulo="Varreduras" valor={h.varreduras} gravidade="alta" dica="Robôs procurando /wp-admin, /.env, /.git..." />
-        <Indicador titulo="Acessos indevidos" valor={h.acessos_indevidos} gravidade="media" dica="Licitante tentando abrir pregão de outra pessoa ou área de administrador" />
+        <Indicador titulo="Acessos indevidos" valor={h.acessos_indevidos} gravidade="media" dica="Usuário da equipe tentando abrir licitação de outra pessoa ou área de administrador" />
       </div>
 
       <div className="grade-seg">

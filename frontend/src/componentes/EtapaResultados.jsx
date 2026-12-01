@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { EvidenciaPdf } from './EvidenciaPdf.jsx';
 import { api } from '../api.js';
 import { Botao, CabecalhoEtapa, Icone, LISTA_STATUS, Origem, SeloStatus, formatarCnpj, moeda } from './Comuns.jsx';
 import { VisaoCompleta } from './VisaoCompleta.jsx';
@@ -31,9 +32,9 @@ export function EtapaResultados({ pregaoId, pregao, checklist, executar }) {
       <label className="julgamento">Julgamento
         <select value={pregao?.julgamento_por_lote == null ? 'auto' : pregao.julgamento_por_lote ? 'lote' : 'item'}
           onChange={(e) => executar(() => api.julgamento(pregaoId, e.target.value === 'auto' ? null : e.target.value === 'lote'), 'Critério de julgamento atualizado.')}>
-          <option value="auto">Automático pelo edital → {pregao?.julgamento_por_lote_detectado ? 'por lote' : 'por item'}</option>
+          <option value="auto">Automático pelo edital → {pregao?.julgamento_por_lote_detectado ? 'por grupo' : 'por item'}</option>
           <option value="item">Por item</option>
-          <option value="lote">Por lote (ofertar todos os itens do lote)</option>
+          <option value="lote">Por grupo (ofertar todos os itens do grupo)</option>
         </select>
         {pregao?.julgamento_evidencia
           ? <small className="prova-julgamento">Encontrado no {pregao.julgamento_evidencia.documento === 'edital' ? 'Edital' : 'TR'}, p. {pregao.julgamento_evidencia.pagina}: “{pregao.julgamento_evidencia.trecho}”</small>
@@ -158,31 +159,129 @@ export function EtapaResultados({ pregaoId, pregao, checklist, executar }) {
   );
 }
 
-export function LinhaChecklist({ linha, executar }) {
-  const [editando, setEditando] = useState(false);
+// Diálogo de revisão de uma linha do checklist: mostra exigido × ofertado e a sugestão do sistema,
+// e registra a decisão (confirmar ou corrigir) com um parecer opcional.
+function DialogRevisao({ linha, aoSalvar, aoFechar }) {
   const [status, setStatus] = useState(linha.status);
   const [parecer, setParecer] = useState(linha.revisao_parecer || '');
-  const salvar = () => executar(async () => { await api.revisar(linha.avaliacao_id, status, parecer); setEditando(false); }, 'Revisão registrada.');
+  const [salvando, setSalvando] = useState(false);
+  const caixa = useRef(null);
+  useEffect(() => { caixa.current?.querySelector('.opcao-status[aria-checked="true"]')?.focus(); }, []);
+  const corrigindo = status !== linha.status;
+  const salvar = async () => { setSalvando(true); await aoSalvar(status, parecer.trim()); setSalvando(false); };
+
   return (
-    <tr>
-      <td><small className="codigo">{linha.requisito_codigo}</small> <Origem fonte={linha.fonte} pagina={linha.pagina_edital} /><br />{linha.exigido}</td>
-      <td>{linha.ofertado ? <><span className="trecho">“{linha.ofertado}”</span><br /><small>p. {linha.pagina_proposta ?? '—'}</small></> : <span className="ajuda">Não encontrado na proposta</span>}</td>
-      <td><SeloStatus status={linha.status} />{linha.faltante && <span className="etiqueta-faltante">faltante</span>}<br /><small className="metodo">{linha.metodo === 'regra' ? 'regra' : `IA${linha.aliases?.length ? ` (${linha.aliases.join(' + ')})` : ''}`}</small></td>
-      <td>{linha.justificativa}</td>
-      <td className="revisao">
-        {editando ? (
-          <div className="revisao-form">
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>{LISTA_STATUS.map((s) => <option key={s}>{s}</option>)}</select>
-            <textarea rows={2} value={parecer} onChange={(e) => setParecer(e.target.value)} placeholder="Parecer (opcional)" />
-            <div><Botao icone="check" onClick={salvar}>Salvar</Botao><Botao variante="secundario" onClick={() => setEditando(false)}>Cancelar</Botao></div>
+    <div className="modal-fundo" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
+      <div className="modal-caixa dialog-revisao" role="dialog" aria-modal="true" aria-labelledby="revisao-titulo" ref={caixa}
+        onKeyDown={(e) => { if (e.key === 'Escape') aoFechar(); }}>
+        <p className="rotulo">REVISAR RESULTADO · {linha.requisito_codigo} <Origem fonte={linha.fonte} pagina={linha.pagina_edital} /></p>
+        <h2 id="revisao-titulo">Conferir e decidir</h2>
+
+        <div className="revisao-comparacao">
+          <div className="trecho-original">
+            <span>Exigido (Edital / TR)</span>
+            <blockquote>{linha.exigido}</blockquote>
           </div>
-        ) : (
-          <>
-            <span className={`situacao situacao-${linha.revisao_status || 'pendente'}`}>{linha.revisao_status || 'pendente'}</span>
-            {linha.revisao_parecer && <small className="parecer">{linha.revisao_parecer}</small>}
-            <button type="button" className="link" onClick={() => setEditando(true)}>Revisar</button>
-          </>
-        )}
+          <div className="trecho-original trecho-ofertado">
+            <span>Ofertado (proposta){linha.pagina_proposta ? ` · p. ${linha.pagina_proposta}` : ''}</span>
+            <blockquote>{!linha.ofertado ? 'Não encontrado na proposta' : linha.ofertado_campos ? `${linha.ofertado} (dados extraídos da proposta)` : `“${linha.ofertado}”`}</blockquote>
+          </div>
+        </div>
+
+        <div className="revisao-sugestao">
+          <span className="rotulo">SUGESTÃO DO SISTEMA</span>
+          <div><SeloStatus status={linha.status} />{linha.faltante && <span className="etiqueta-faltante">faltante</span>}
+            <small className="metodo"> · {linha.metodo === 'regra' ? 'regra' : `IA${linha.aliases?.length ? ` (${linha.aliases.join(' + ')})` : ''}`}</small></div>
+          <p>{linha.justificativa}</p>
+        </div>
+
+        <div className="revisao-decisao" role="radiogroup" aria-label="Sua decisão">
+          <span className="rotulo">SUA DECISÃO</span>
+          <div className="opcoes-status">
+            {LISTA_STATUS.map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={status === s}
+                className={`opcao-status ${status === s ? 'escolhida' : ''}`} onClick={() => setStatus(s)}>
+                <SeloStatus status={s} />{s === linha.status && <small> sugestão</small>}
+              </button>
+            ))}
+          </div>
+          <p className={`revisao-efeito ${corrigindo ? 'corrigindo' : ''}`}>
+            {corrigindo
+              ? <>Você está <strong>corrigindo</strong> a sugestão: de {linha.status} para <strong>{status}</strong>.</>
+              : <>Você está <strong>confirmando</strong> a sugestão do sistema.</>}
+          </p>
+        </div>
+
+        <label>Parecer (opcional)
+          <textarea rows={3} value={parecer} onChange={(e) => setParecer(e.target.value)} maxLength={1000}
+            placeholder="Ex.: confirmado no catálogo do fabricante; pedir diligência sobre a garantia..." />
+        </label>
+
+        <div className="modal-acoes">
+          <Botao variante="secundario" onClick={aoFechar}>Cancelar</Botao>
+          <Botao icone="check" onClick={salvar} disabled={salvando}>{salvando ? 'Salvando…' : corrigindo ? 'Salvar correção' : 'Confirmar sugestão'}</Botao>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Resultado da pesquisa na internet guardado na linha: o que achou, as fontes e o status de antes.
+function ResultadoPesquisa({ p }) {
+  return (
+    <div className="pesquisa-web">
+      <small><Icone nome="lupa" tamanho={14} /> <strong>Pesquisa na internet</strong>
+        {p.conclusiva ? <> · antes: {p.status_anterior}</> : <> · sem conclusão</>}
+        {p.valor_encontrado && <> · encontrado: {p.valor_encontrado}</>}</small>
+      {!p.conclusiva && <small>{p.justificativa}</small>}
+      {p.fontes?.length > 0 && (
+        <ul>{p.fontes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.titulo || f.url}</a></li>)}</ul>
+      )}
+    </div>
+  );
+}
+
+// selecao: { marcada, aoMarcar } mostra a caixa de seleção (revisão em lote); focada: linha do cursor do teclado;
+// comando: { tipo: 'revisar' | 'pdf', n } abre o diálogo pedido pelo atalho de teclado.
+export function LinhaChecklist({ linha, executar, propostaId = null, selecao = null, focada = false, comando = null, aoFocar = null }) {
+  const [revisando, setRevisando] = useState(false);
+  const [vendoPdf, setVendoPdf] = useState(false);
+  const temPdf = Boolean(linha.documento_edital_id || linha.documento_proposta_id);
+  const linhaRef = useRef(null);
+  useEffect(() => { if (focada) linhaRef.current?.scrollIntoView({ block: 'nearest' }); }, [focada]);
+  useEffect(() => {
+    if (!comando) return;
+    if (comando.tipo === 'revisar') setRevisando(true);
+    if (comando.tipo === 'pdf' && temPdf) setVendoPdf(true);
+  }, [comando?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const salvar = (status, parecer) => executar(async () => {
+    await api.revisar(linha.avaliacao_id, status, parecer);
+    setRevisando(false);
+  }, 'Revisão registrada.');
+  return (
+    <tr ref={linhaRef} className={focada ? 'linha-focada' : undefined} onClick={aoFocar ? (e) => { if (!e.target.closest?.('.modal-caixa, input, textarea, select')) aoFocar(); } : undefined}>
+      {selecao && (
+        <td className="col-selecao"><input type="checkbox" checked={selecao.marcada} onChange={selecao.aoMarcar} aria-label={`Selecionar ${linha.requisito_codigo}`} onClick={(e) => e.stopPropagation()} /></td>
+      )}
+      <td><small className="codigo">{linha.requisito_codigo}</small> <Origem fonte={linha.fonte} pagina={linha.pagina_edital} /><br />{linha.exigido}
+        {temPdf && <div><button type="button" className="link link-evidencia" onClick={() => setVendoPdf(true)}><Icone nome="olho" tamanho={14} /> Ver no PDF</button></div>}
+        {vendoPdf && <EvidenciaPdf linha={linha} aoFechar={() => setVendoPdf(false)} />}</td>
+      <td>{!linha.ofertado ? <span className="ajuda">Não encontrado na proposta</span>
+        : linha.ofertado_campos ? <><span className="trecho">{linha.ofertado}</span><br /><small>dados extraídos da proposta</small></>
+          : <><span className="trecho">“{linha.ofertado}”</span><br /><small>p. {linha.pagina_proposta ?? '—'}</small></>}</td>
+      <td><SeloStatus status={linha.status} />{linha.faltante && <span className="etiqueta-faltante">faltante</span>}<br /><small className="metodo">{linha.metodo === 'regra' ? 'regra' : linha.metodo === 'pesquisa_web' ? 'pesquisa na internet' : `IA${linha.aliases?.length ? ` (${linha.aliases.join(' + ')})` : ''}`}</small></td>
+      <td>{linha.justificativa}
+        {linha.pesquisa_web && <ResultadoPesquisa p={linha.pesquisa_web} />}
+        {propostaId && linha.status === 'VERIFICAR EXTERNAMENTE' && (
+          <div><button type="button" className="link" onClick={() => executar(() => api.pesquisarNaWeb(propostaId, [linha.avaliacao_id]),
+            'Pesquisa na internet iniciada. O resultado aparece nesta linha quando terminar.')}>
+            <Icone nome="lupa" tamanho={14} /> {linha.pesquisa_web ? 'Pesquisar de novo' : 'Pesquisar na internet'}</button></div>
+        )}</td>
+      <td className="revisao">
+        <span className={`situacao situacao-${linha.revisao_status || 'pendente'}`}>{linha.revisao_status || 'pendente'}</span>
+        {linha.revisao_parecer && <small className="parecer">{linha.revisao_parecer}</small>}
+        <button type="button" className="link" onClick={() => setRevisando(true)}>Revisar</button>
+        {revisando && <DialogRevisao linha={linha} aoSalvar={salvar} aoFechar={() => setRevisando(false)} />}
       </td>
     </tr>
   );

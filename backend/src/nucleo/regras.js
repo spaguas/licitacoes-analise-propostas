@@ -70,18 +70,122 @@ function faltante(justificativa, opcoes) {
     : resultado(STATUS.NAO_COMPROVADO, justificativa.charAt(0).toUpperCase() + justificativa.slice(1), { faltante: true });
 }
 
+// Campos obrigatórios da proposta: a IA copia os rótulos do edital ("Valor unitário e total do item", "Marca"),
+// que precisam ser traduzidos para os campos gravados em itens_proposta (valor_unitario, marca...).
+const preenchido = (v) => v != null && String(v).trim() !== '';
+const CAMPOS_CONHECIDOS = {
+  marca: (ip) => preenchido(ip.marca),
+  fabricante: (ip) => preenchido(ip.fabricante),
+  modelo: (ip) => preenchido(ip.modelo),
+  quantidade: (ip) => preenchido(ip.quantidade),
+  valor_unitario: (ip) => preenchido(ip.valor_unitario),
+  // O total pode não vir escrito, mas é deduzido de unitário × quantidade.
+  valor_total: (ip) => preenchido(ip.valor_total) || (preenchido(ip.valor_unitario) && preenchido(ip.quantidade)),
+};
+
+export function camposDoRotulo(rotulo) {
+  const t = normalizar(rotulo).replace(/_/g, ' ');
+  const campos = [];
+  if (/\bMARCA/.test(t)) campos.push('marca');
+  if (/FABRICANTE/.test(t)) campos.push('fabricante');
+  if (/\bMODELO/.test(t)) campos.push('modelo');
+  if (/QUANTIDADE|\bQTD|\bQTDE/.test(t)) campos.push('quantidade');
+  if (/VALOR|PRECO/.test(t)) {
+    const unitario = /UNIT/.test(t);
+    const total = /TOTAL|GLOBAL/.test(t);
+    if (unitario || !total) campos.push('valor_unitario');
+    if (total) campos.push('valor_total');
+  }
+  return campos;
+}
+
+// ---------------------------------------------------------------- campos obrigatórios da proposta
+// Obrigação de escopo PROPOSTA ("a proposta deverá conter valor unitário, marca e fabricante") não é
+// característica do produto: confere-se nos campos extraídos da proposta, nunca no de-para com as
+// especificações. Como a IA nem sempre marca o tipo "campos_proposta", o texto do requisito também é olhado.
+const ROTULO_DO_CAMPO = { marca: 'Marca', fabricante: 'Fabricante', modelo: 'Modelo', quantidade: 'Quantidade', valor_unitario: 'Valor unitário', valor_total: 'Valor total' };
+const PEDE_PREENCHIMENTO = /PREENCH|\bCAMPOS?\b|DEVERA (CONTER|CONSTAR|INFORMAR|INDICAR|APRESENTAR)|DEVE (CONTER|CONSTAR|INFORMAR|INDICAR)|CONSTAR (NA|DA) PROPOSTA|INFORMAR (NA|NO) (PROPOSTA|SISTEMA)/;
+const TIPOS_COM_VALOR = ['numerico', 'faixa', 'norma', 'opcao'];
+const PEDE_DOCUMENTO = /CATALOGO|FICHA|FOLDER|PROSPECTO|MANUA(L|IS)|DECLARA|CERTIFICA|LAUDO|ATESTADO|DOCUMENT|GARANTIA|ASSISTENCIA|AMOSTRA/;
+
+// Campos citados num texto livre ("5.1.1. Valor unitário e total do item; 5.1.2. Marca; 5.1.3. Fabricante").
+function camposCitados(texto) {
+  const t = normalizar(texto);
+  const campos = new Set();
+  for (const pedaco of t.split(/[;\n]|\d+(?:\.\d+)+\.?/)) for (const c of camposDoRotulo(pedaco)) campos.add(c);
+  return [...campos];
+}
+
+// Rótulos a conferir, ou null se o requisito não é sobre campos da proposta.
+export function rotulosDosCamposDaProposta(requisito) {
+  if (requisito.categoria === 'HABILITACAO') return null;
+  const textoRequisito = `${requisito.origem?.trecho ?? ''} ${requisito.atributo ?? ''}`;
+  if (requisito.tipo === 'campos_proposta') {
+    if (requisito.opcoes?.length) return requisito.opcoes;
+    return camposCitados(textoRequisito).map((c) => ROTULO_DO_CAMPO[c]);
+  }
+  // Outros tipos: só obrigações gerais (sem item) e sem valor a comparar, que falem de preencher campos.
+  if (requisito.item_numero != null || TIPOS_COM_VALOR.includes(requisito.tipo)) return null;
+  // Pedido de documento ("catálogo do fabricante", "declaração informando marca e modelo") não é campo da proposta.
+  if (PEDE_DOCUMENTO.test(normalizar(textoRequisito))) return null;
+  const campos = camposCitados(textoRequisito);
+  const pedePreenchimento = PEDE_PREENCHIMENTO.test(normalizar(textoRequisito));
+  if ((pedePreenchimento && campos.length >= 1) || campos.length >= 3) return campos.map((c) => ROTULO_DO_CAMPO[c]);
+  return null;
+}
+
+// O que a proposta trouxe em cada campo, em texto (vai para a linha "Ofertado" do checklist e da recusa).
+const brl = (v) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : String(v));
+const VALOR_DO_CAMPO = {
+  marca: (ip) => ip.marca,
+  fabricante: (ip) => ip.fabricante,
+  modelo: (ip) => ip.modelo,
+  quantidade: (ip) => (preenchido(ip.quantidade) ? `${fmt(ip.quantidade)} un.` : null),
+  valor_unitario: (ip) => (preenchido(ip.valor_unitario) ? brl(ip.valor_unitario) : null),
+  valor_total: (ip) => (preenchido(ip.valor_total) ? brl(ip.valor_total)
+    : preenchido(ip.valor_unitario) && preenchido(ip.quantidade) ? `${brl(Number(ip.valor_unitario) * Number(ip.quantidade))} (unitário × quantidade)` : null),
+};
+export function evidenciaDosCampos(rotulos, itemProposta = {}) {
+  const vistos = new Set(); const partes = [];
+  for (const rotulo of rotulos) {
+    for (const c of camposDoRotulo(rotulo)) {
+      if (vistos.has(c)) continue;
+      vistos.add(c);
+      const v = VALOR_DO_CAMPO[c](itemProposta);
+      if (preenchido(v)) partes.push(`${ROTULO_DO_CAMPO[c]}: ${v}`);
+    }
+  }
+  return partes.length ? partes.join('; ') : null;
+}
+
+function avaliarCamposProposta(requisito, itemProposta, opcoes) {
+  const rotulos = rotulosDosCamposDaProposta(requisito) || requisito.opcoes || [];
+  const evidencia = evidenciaDosCampos(rotulos, itemProposta);
+  const comEvidencia = (r) => ({ ...r, evidencia_campos: evidencia });
+  return comEvidencia(avaliarRotulos(rotulos, itemProposta, opcoes));
+}
+
+function avaliarRotulos(rotulos, itemProposta, opcoes) {
+  const presentes = []; const faltam = []; const conferirManual = [];
+  for (const rotulo of rotulos) {
+    const campos = camposDoRotulo(rotulo);
+    if (!campos.length) { conferirManual.push(rotulo); continue; }
+    (campos.every((c) => CAMPOS_CONHECIDOS[c](itemProposta)) ? presentes : faltam).push(rotulo);
+  }
+  if (faltam.length && !presentes.length) return faltante(`a proposta não informa: ${faltam.join(', ')}.`, opcoes);
+  if (faltam.length) return resultado(STATUS.PARCIAL, `Informado: ${presentes.join(', ')}. Falta: ${faltam.join(', ')}.`);
+  if (conferirManual.length) {
+    return resultado(STATUS.REVISAR, `${presentes.length ? `Informado: ${presentes.join(', ')}. ` : ''}Conferir manualmente na proposta: ${conferirManual.join(', ')}.`);
+  }
+  if (!presentes.length) return resultado(STATUS.REVISAR, 'O requisito não lista quais campos são obrigatórios. Confira o requisito na Etapa 02.');
+  return resultado(STATUS.ATENDE, `Campos informados: ${presentes.join(', ')}.`);
+}
+
 export function avaliar(requisito, especificacao, itemProposta = {}, opcoes = {}) {
   const tipo = requisito.tipo;
 
   // 0. Requisitos especiais
-  if (tipo === 'campos_proposta') {
-    const campos = requisito.opcoes || [];
-    const presentes = campos.filter((c) => itemProposta[c] != null && String(itemProposta[c]).trim() !== '');
-    if (presentes.length === campos.length) return resultado(STATUS.ATENDE, `Campos informados: ${campos.join(', ')}.`);
-    const faltam = campos.filter((c) => !presentes.includes(c));
-    if (presentes.length === 0) return resultado(STATUS.NAO_ATENDE, `A proposta não informa: ${faltam.join(', ')}.`);
-    return resultado(STATUS.PARCIAL, `Informado: ${presentes.join(', ')}. Falta: ${faltam.join(', ')}.`);
-  }
+  if (tipo === 'campos_proposta' || rotulosDosCamposDaProposta(requisito)) return avaliarCamposProposta(requisito, itemProposta, opcoes);
   if (tipo === 'verificacao_externa') {
     const modelo = especificacao?.identificador_modelo ? especificacao.valor : itemProposta.modelo;
     return resultado(STATUS.VERIFICAR, `Conferir em fonte oficial (ficha técnica, benchmark, data de lançamento)${modelo ? ` para o modelo declarado: ${modelo}` : ''}.`);

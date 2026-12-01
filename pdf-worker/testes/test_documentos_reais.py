@@ -61,6 +61,7 @@ class TestDocumentosReais(unittest.TestCase):
     def test_metadados(self):
         m = leitura.metadados(leitura.converter(self.edital)["markdown"])
         self.assertEqual(m["numero"], "54/2026")
+        self.assertEqual((m["modalidade"], m["forma"]), ("pregao", "eletronica"))
         self.assertEqual(m["processo"], "137.00004821/2026-17")
         self.assertEqual(m["uasg"], "262101")
         self.assertEqual(m["criterio_julgamento"], "Menor Preço por item")

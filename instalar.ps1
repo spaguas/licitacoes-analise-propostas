@@ -15,6 +15,12 @@ $Utf8SemBom = New-Object System.Text.UTF8Encoding $false
 function Passo([string]$texto) { Write-Host ""; Write-Host "==> $texto" -ForegroundColor Cyan }
 function Ok([string]$texto) { Write-Host "    $texto" -ForegroundColor Green }
 function Aviso([string]$texto) { Write-Host "    $texto" -ForegroundColor Yellow }
+# Portas configuradas no .env (PORTA_WEB, PORTA_API, PORTA_NEWAPI); sem .env, as padrão.
+function PortaDoEnv([string]$chave, [string]$padrao) {
+  if (-not (Test-Path .env)) { return $padrao }
+  $l = Get-Content .env -Encoding UTF8 | Where-Object { $_ -match "^$chave=\s*\d+" } | Select-Object -Last 1
+  if ($l) { return ($l -replace "^$chave=", '').Trim() } else { return $padrao }
+}
 function NovaSenha([int]$tamanho) {
   -join ((48..57) + (65..90) + (97..122) | Get-Random -Count $tamanho | ForEach-Object { [char]$_ })
 }
@@ -26,8 +32,9 @@ if ($LASTEXITCODE -ne 0) { throw "O Docker Desktop não está aberto. Abra o Doc
 Ok "Docker funcionando."
 
 # ------------------------------------------------------------------ 2. Portas ocupadas por outros projetos
-Passo "Liberando as portas 3000, 3001 e 8080"
-$ocupantes = docker ps --format "{{.Names}}|{{.Ports}}" | Where-Object { $_ -match ':(3000|3001|8080)->' -and $_ -notmatch '^licit-' }
+$portaWeb = PortaDoEnv 'PORTA_WEB' '8080'; $portaApi = PortaDoEnv 'PORTA_API' '3001'; $portaNewApi = PortaDoEnv 'PORTA_NEWAPI' '3000'
+Passo "Liberando as portas $portaNewApi, $portaApi e $portaWeb"
+$ocupantes = docker ps --format "{{.Names}}|{{.Ports}}" | Where-Object { $_ -match ":($portaNewApi|$portaApi|$portaWeb)->" -and $_ -notmatch '^licit-' }
 foreach ($linha in $ocupantes) {
   $nome = $linha.Split('|')[0]
   Aviso "Parando o container '$nome' de outro projeto (ele usa uma porta deste sistema)."
@@ -55,7 +62,7 @@ if (Test-Path .env) {
 } else {
   do {
     $seguro = Read-Host "Crie a senha do ADMINISTRADOR do sistema (mín. 8 caracteres, sem o símbolo `$)" -AsSecureString
-    $senha = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($seguro))
+    $senha = ([System.Net.NetworkCredential]::new('', $seguro)).Password
     $valida = ($senha.Length -ge 8) -and (-not $senha.Contains('$')) -and (-not $senha.Contains('#'))
     if (-not $valida) { Aviso "Senha inválida: use pelo menos 8 caracteres e não use os símbolos `$ ou #." }
   } while (-not $valida)
@@ -75,7 +82,11 @@ docker compose up -d --build
 if ($LASTEXITCODE -ne 0) { throw "Falha ao subir os containers. Veja as mensagens acima." }
 Ok "Containers ligados."
 
-# ------------------------------------------------------------------ 6. Modelos do Ollama
+# ------------------------------------------------------------------ 6. Modelos do Ollama (opcional)
+# O Ollama só existe com o perfil "ollama" (docker compose --profile ollama up -d). Sem ele, pula esta etapa.
+$temOllama = docker ps -a --format "{{.Names}}" | Select-String -SimpleMatch "licit-ollama-modelos"
+if (-not $temOllama) { Ok "Ollama desligado (opcional): IAs e rede neural do de-para passam pelo New API." }
+else {
 Passo "Baixando os modelos de IA local (Qwen e bge-m3, cerca de 5 GB na 1ª vez)"
 $inicio = Get-Date
 while ($true) {
@@ -90,13 +101,15 @@ while ($true) {
   Write-Host ("    ainda baixando ({0} min)... {1}" -f $minutos, $ultima)
   Start-Sleep -Seconds 15
 }
+}
 
 # ------------------------------------------------------------------ 7. Aplicação respondendo
 Passo "Esperando a aplicação responder"
 $pronto = $false
 for ($i = 0; $i -lt 60; $i++) {
   try {
-    $r = Invoke-RestMethod -Uri "http://localhost:8080/api/saude" -TimeoutSec 5 -ErrorAction Stop
+    $portaWeb = PortaDoEnv 'PORTA_WEB' '8080'
+    $r = Invoke-RestMethod -Uri "http://localhost:$portaWeb/api/saude" -TimeoutSec 5 -ErrorAction Stop
     if ($r.status -eq "ok") { $pronto = $true; break }
   } catch { Start-Sleep -Seconds 5 }
 }
@@ -112,14 +125,18 @@ Write-Host ""
 Write-Host "==================================================================" -ForegroundColor Green
 Write-Host " Instalação concluída" -ForegroundColor Green
 Write-Host "==================================================================" -ForegroundColor Green
-Write-Host " Aplicação:  http://localhost:8080   (login: $email + a senha que você criou)"
-Write-Host " New API:    http://localhost:3000   (painel das IAs)"
+$urlPublica = ((Get-Content .env -Encoding UTF8 | Where-Object { $_ -match '^APP_URL_PUBLICA=' } | Select-Object -Last 1) -replace '^APP_URL_PUBLICA=', '').Trim()
+Write-Host " Aplicação:  http://localhost:$(PortaDoEnv 'PORTA_WEB' '8080')   (login: $email + a senha que você criou)"
+if ($urlPublica -and $urlPublica -notmatch 'localhost') { Write-Host " Na rede:    $urlPublica" }
+Write-Host " New API:    http://localhost:$(PortaDoEnv 'PORTA_NEWAPI' '3000')   (painel das IAs)"
 Write-Host ""
 Write-Host " PRÓXIMOS PASSOS:"
 Write-Host "  1. No New API, faça o assistente inicial e crie os 3 canais:"
-Write-Host "       Claude  -> apelido ia-forte -> claude-sonnet-5-5"
+Write-Host "       GPT     -> tipo OpenAI -> apelido ia-forte -> gpt-6-luna"
 Write-Host "       Gemini  -> apelido ia-leve  -> modelo Flash-Lite gratuito"
-Write-Host "       Ollama  -> Base URL http://ollama:11434 -> apelido ia-media -> qwen3.5:4b"
+Write-Host "       DeepSeek -> apelido ia-media -> deepseek-flash"
+Write-Host "       No canal GPT, inclua tambem ia-embeddings -> text-embedding-3-small (rede neural do de-para)"
 Write-Host "  2. Em API Keys, crie o token (grupo default, cota ilimitada) e rode:"
 Write-Host "       powershell -ExecutionPolicy Bypass -File .\definir-token.ps1 -Token sk-SEU-TOKEN"
+Write-Host "  3. Mapa de portas:  powershell -ExecutionPolicy Bypass -File .\mapear-portas.ps1"
 Write-Host ""

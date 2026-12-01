@@ -15,13 +15,15 @@ for (const arquivo of [path.resolve(aqui, '../../.env'), path.resolve(aqui, '../
 
 const txt = (nome, padrao) => process.env[nome] ?? padrao;
 const num = (nome, padrao) => (process.env[nome] !== undefined ? Number(process.env[nome]) : padrao);
-const lista = (nome, padrao) => txt(nome, padrao).split(',').map((s) => s.trim()).filter(Boolean);
+// Corta comentário que tenha sobrado no valor ("ia-forte,ia-media   # comentário"): sem isso, o último alias
+// da lista viraria "ia-media   # comentário", que não existe, e a IA de reserva nunca seria chamada.
+const lista = (nome, padrao) => txt(nome, padrao).split('#')[0].split(',').map((s) => s.trim()).filter(Boolean);
 
 export const config = {
   ambiente: txt('NODE_ENV', 'development'),
   porta: num('API_PORTA', 3001),
   segredo: txt('APP_SECRET_KEY', 'troque-esta-chave'),
-  origens: lista('APP_ORIGENS_PERMITIDAS', 'http://localhost:5173'),
+  origens: [...new Set([...lista('APP_ORIGENS_PERMITIDAS', 'http://localhost:5173'), String(process.env.APP_URL_PUBLICA || '').replace(/\/+$/, '')].filter(Boolean))],
   adminEmail: txt('ADMIN_EMAIL', 'admin@spaguas.sp.gov.br'),
   // E-mail (opcional). Sem SMTP_HOST, "esqueci a senha" e cadastros passam só pelo administrador, dentro do sistema.
   smtp: {
@@ -50,31 +52,59 @@ export const config = {
   uploadDir: txt('UPLOAD_DIR', path.resolve(aqui, '../../dados/uploads')),
   maxPdfMb: num('MAX_PDF_MB', 25),
   pdfWorkerUrl: txt('PDF_WORKER_URL', 'http://localhost:8001'),
-  pdfWorkerTimeoutMs: num('PDF_WORKER_TIMEOUT_SEGUNDOS', 180) * 1000,
+  pdfWorkerTimeoutMs: num('PDF_WORKER_TIMEOUT_SEGUNDOS', 600) * 1000, // TR grande, com muitas tabelas, passa de 3 min em notebook
 
   newApi: { url: txt('NEWAPI_BASE_URL', 'http://localhost:3000/v1'), token: txt('NEWAPI_TOKEN', '') },
   aliasesSoPublicos: lista('ALIASES_SO_DOCUMENTOS_PUBLICOS', 'ia-leve'),
   aliasesNuvem: lista('ALIASES_NUVEM', 'ia-leve,ia-forte'),
+  // Rotas: "a,b" = a principal e b reserva; "a|b" = divide a carga entre a e b (a outra vira reserva).
   rotas: {
+    // Tarefas básicas (linhas curtas e diretas do TR, habilitação): Gemini gratuito; cota estourada -> ia-media -> ia-forte.
+    basica: lista('ROTA_BASICA', 'ia-leve,ia-media,ia-forte'),
     e1a_partes: lista('ROTA_E1A_PARTES_EDITAL', 'ia-leve,ia-media'),
     e2_gerais: lista('ROTA_E2_METADADOS', 'ia-leve,ia-media'),
-    e3_requisitos: lista('ROTA_E3_REQUISITOS', 'ia-media,ia-forte'),
-    e4_proposta: lista('ROTA_E4_PROPOSTA', 'ia-media,ia-forte'),
-    e5_pares: lista('ROTA_E5_PARES_DUVIDOSOS', 'ia-forte'),
-    e6_texto_livre: lista('ROTA_E6_TEXTO_LIVRE', 'ia-forte'),
+    // Tarefas pesadas: divididas entre a ia-forte e a ia-media, conforme a ocupação de cada uma.
+    e3_requisitos: lista('ROTA_E3_REQUISITOS', 'ia-forte|ia-media'),
+    e3b_texto_corrido: lista('ROTA_E3B_TEXTO_CORRIDO', 'ia-forte|ia-media'),
+    e3b_habilitacao: lista('ROTA_E3B_HABILITACAO', 'ia-leve,ia-media,ia-forte'),
+    e4_proposta: lista('ROTA_E4_PROPOSTA', 'ia-media|ia-forte'),
+    e5_pares: lista('ROTA_E5_PARES_DUVIDOSOS', 'ia-forte|ia-media'),
+    // Julgamento: já usa as duas ao mesmo tempo (principal + segunda opinião). Não divida: as duas opiniões
+    // precisam vir de IAs diferentes para a divergência ter sentido.
+    e6_texto_livre: lista('ROTA_E6_TEXTO_LIVRE', 'ia-forte,ia-media'),
     e6_segunda: lista('E6_SEGUNDA_OPINIAO', 'ia-media'),
   },
   limites: {
     'ia-leve': { simultaneas: num('LEVE_MAX_CONCURRENT', 2), porMinuto: num('LEVE_RPM', 10), porDia: num('LEVE_RPD', 1000), timeoutMs: num('TIMEOUT_LEVE_SEGUNDOS', 60) * 1000 },
-    'ia-media': { simultaneas: num('MEDIA_MAX_CONCURRENT', 1), porMinuto: 0, porDia: 0, timeoutMs: num('TIMEOUT_MEDIA_SEGUNDOS', 300) * 1000 },
-    'ia-forte': { simultaneas: num('FORTE_MAX_CONCURRENT', 3), porMinuto: 0, porDia: 0, timeoutMs: num('TIMEOUT_FORTE_SEGUNDOS', 120) * 1000 },
+    'ia-media': { simultaneas: num('MEDIA_MAX_CONCURRENT', 3), porMinuto: 0, porDia: 0, timeoutMs: num('TIMEOUT_MEDIA_SEGUNDOS', 300) * 1000 },
+    'ia-forte': { simultaneas: num('FORTE_MAX_CONCURRENT', 3), porMinuto: 0, porDia: 0, timeoutMs: num('TIMEOUT_FORTE_SEGUNDOS', 300) * 1000 }, // modelos com raciocínio (GPT) demoram mais
   },
   pausaAposErroMs: num('PAUSA_APOS_ERRO_SEGUNDOS', 60) * 1000,
+  // Erro temporário (429, 5xx, rede): tenta de novo na MESMA IA antes de passar para a reserva.
+  retentativasTemporarias: num('RETENTATIVAS_ERRO_TEMPORARIO', 1),
+  esperaRetentativaMs: num('ESPERA_RETENTATIVA_SEGUNDOS', 5) * 1000,
+  pausaCotaDiariaMs: num('PAUSA_COTA_DIARIA_MINUTOS', 60) * 60000,
+  // Linha "básica" do TR (vai para a ROTA_BASICA): curta e sem condição ("COR: preta", "GARANTIA: 12 meses").
+  basicaMaxCaracteresLinha: num('BASICA_MAX_CARACTERES_LINHA', 140),
+  basicaMaxCaracteresLote: num('BASICA_MAX_CARACTERES_LOTE', 1500),
   tentativasJson: num('TENTATIVAS_JSON_INVALIDO', 2),
   e3LinhasPorLote: num('E3_LINHAS_POR_LOTE', 15),
   ollamaUrl: txt('OLLAMA_URL', 'http://localhost:11434'),
   embeddingsModelo: txt('EMBEDDINGS_MODELO', 'bge-m3'),
-  limiarDepara: num('LIMIAR_DEPARA', 0.55),
+  // Rede neural do de-para: newapi (padrão, apelido EMBEDDINGS_ALIAS no New API), ollama (legado) ou nenhum.
+  embeddingsVia: txt('EMBEDDINGS_VIA', 'newapi').toLowerCase(),
+  embeddingsAlias: txt('EMBEDDINGS_ALIAS', 'ia-embeddings'),
+  embeddingsTimeoutMs: num('TIMEOUT_EMBEDDINGS_SEGUNDOS', 60) * 1000,
+  // Pesquisa na internet (sob demanda) para linhas VERIFICAR EXTERNAMENTE: Responses API + web_search pelo New API.
+  pesquisaWeb: {
+    ativa: txt('PESQUISA_WEB_ATIVA', 'true').toLowerCase() === 'true',
+    alias: txt('PESQUISA_WEB_ALIAS', 'ia-forte'),
+    timeoutMs: num('TIMEOUT_PESQUISA_WEB_SEGUNDOS', 420) * 1000,
+  },
+  limiarDepara: num('LIMIAR_DEPARA', 0.55),            // bge-m3 (Ollama)
+  // text-embedding-3 dá notas de cosseno mais baixas que o bge-m3 para o mesmo par: limiares próprios.
+  limiarDeparaNuvem: num('LIMIAR_DEPARA_NUVEM', 0.5),
+  limiarSecaoNuvem: num('LIMIAR_SECAO_NUVEM', 0.45),
   localTextos: txt('LOCAL_TEXTOS', 'São Paulo'),
   ausenciaReprova: txt('AUSENCIA_COMO_NAO_ATENDE', 'false').toLowerCase() === 'true',
   capitulosGerais: lista('CAPITULOS_GERAIS_PALAVRAS', 'REQUISITOS DA CONTRATACAO,MODELO DE EXECUCAO,PREENCHIMENTO DA PROPOSTA'),

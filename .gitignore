@@ -10,3 +10,12 @@ __pycache__/
 /backend/dados/
 # PDFs reais de pregões (podem ter dados pessoais)
 docs/pdfs-de-teste/
+# relatórios de homologação gerados localmente (guarde os que forem oficiais)
+docs/homologacao/
+.atualizacoes/
+# backups do banco (têm dados de propostas e usuários) e pacotes de atualização
+backups/
+*.dump
+/*.sql
+backup-*.sql
+*.zip

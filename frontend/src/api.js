@@ -1,11 +1,21 @@
-// Comunicação com a API. O token de sessão fica só na memória da aba (some ao fechar).
-let token = null;
+// Comunicação com a API. O token de sessão fica no sessionStorage da aba: sobrevive ao F5, mas some quando
+// a aba ou o navegador é fechado (e o servidor derruba a sessão depois de 12 h de qualquer jeito).
+const CHAVE_SESSAO = 'licit_sessao';
+const lerGuardado = () => { try { return sessionStorage.getItem(CHAVE_SESSAO); } catch { return null; } };
+let token = lerGuardado();
 let aoExpirar = () => {};
 
 export function definirSessao(novoToken, callbackExpirou) {
   token = novoToken;
+  try {
+    if (novoToken) sessionStorage.setItem(CHAVE_SESSAO, novoToken);
+    else sessionStorage.removeItem(CHAVE_SESSAO);
+  } catch { /* navegador sem sessionStorage: continua só na memória */ }
   if (callbackExpirou) aoExpirar = callbackExpirou;
 }
+
+// Token guardado de antes do F5 (ou null).
+export const sessaoGuardada = () => lerGuardado();
 
 async function chamar(caminho, { metodo = 'GET', corpo, formulario } = {}) {
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -28,6 +38,37 @@ async function chamar(caminho, { metodo = 'GET', corpo, formulario } = {}) {
     throw new Error(dados?.erro || `Erro ${resposta.status}`);
   }
   return dados;
+}
+
+// Evidência no PDF: imagem da página com o trecho destacado (precisa do token, então vem por fetch).
+export async function paginaEvidencia(documentoId, pagina, trecho) {
+  const consulta = new URLSearchParams({ n: String(pagina || 1), trecho: String(trecho || '').slice(0, 600) });
+  let r;
+  try {
+    r = await fetch(`/api/documentos/${documentoId}/pagina?${consulta}`, { headers: { Authorization: `Bearer ${token}` } });
+  } catch { throw new Error('Não foi possível falar com a API.'); }
+  if (r.status === 401) { aoExpirar(); throw new Error('Sessão expirada. Entre novamente.'); }
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.erro || `Erro ${r.status}`); }
+  return {
+    url: URL.createObjectURL(await r.blob()), encontrado: r.headers.get('X-Encontrado') === '1',
+    pagina: Number(r.headers.get('X-Pagina')) || 1, total: Number(r.headers.get('X-Total-Paginas')) || 1,
+    // Área do trecho destacado em frações da página (x0, topo, x1, base), para centralizar o zoom.
+    destaque: (r.headers.get('X-Destaque') || '').split(',').map(Number).filter((n) => Number.isFinite(n)).length === 4
+      ? r.headers.get('X-Destaque').split(',').map(Number) : null,
+  };
+}
+
+// Abre o PDF inteiro numa janela nova, já na página indicada. A janela é aberta antes do download
+// (no clique), senão o navegador bloqueia como pop-up.
+export async function abrirPdf(documentoId, pagina = 1) {
+  const janela = window.open('', '_blank');
+  try {
+    const r = await fetch(`/api/documentos/${documentoId}/pdf`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw new Error('Não foi possível abrir o PDF.');
+    const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'application/pdf' }));
+    if (janela) janela.location.href = `${url}#page=${pagina || 1}`;
+    else window.location.href = `${url}#page=${pagina || 1}`;
+  } catch (e) { janela?.close(); throw e; }
 }
 
 async function baixar(caminho, nome) {
@@ -62,7 +103,8 @@ export const api = {
   redefinirSenha: (id) => chamar(`/usuarios/${id}/redefinir-senha`, { metodo: 'POST' }),
   excluirUsuario: (id) => chamar(`/usuarios/${id}`, { metodo: 'DELETE' }),
   pregoes: () => chamar('/pregoes'),
-  criarPregao: (nome) => chamar('/pregoes', { metodo: 'POST', corpo: { nome } }),
+  criarPregao: (nome, modalidade = null, forma = null) => chamar('/pregoes', { metodo: 'POST', corpo: { nome, modalidade, forma } }),
+  editarLicitacao: (id, dados) => chamar(`/pregoes/${id}`, { metodo: 'PATCH', corpo: dados }),
   excluirPregao: (id) => chamar(`/pregoes/${id}`, { metodo: 'DELETE' }),
   pregao: (id) => chamar(`/pregoes/${id}`),
   progresso: (id) => chamar(`/pregoes/${id}/progresso`),
@@ -72,12 +114,29 @@ export const api = {
     for (const a of arquivos) f.append('arquivos', a);
     return chamar(`/pregoes/${id}/documentos`, { metodo: 'POST', formulario: f });
   },
-  enviarProposta: (id, { cnpj, razao_social, arquivo }) => {
+  // Exclui edital/TR/anexo: a fase preparatória recomeça com os documentos que sobraram.
+  // Interrompe o processamento do pregão (o que já terminou fica gravado).
+  eu: () => chamar('/eu'),
+  versao: () => chamar('/versao'),
+  historico: (pregaoId) => chamar(`/pregoes/${pregaoId}/historico`),
+  revisarLote: (pregaoId, ids, status, parecer) => chamar(`/pregoes/${pregaoId}/avaliacoes/revisar-lote`, { metodo: 'POST', corpo: { ids, status, parecer } }),
+  ranking: (pregaoId) => chamar(`/pregoes/${pregaoId}/ranking`),
+  cancelarProcessamento: (pregaoId) => chamar(`/pregoes/${pregaoId}/cancelar`, { metodo: 'POST' }),
+  excluirDocumento: (documentoId) => chamar(`/documentos/${documentoId}`, { metodo: 'DELETE' }),
+  enviarProposta: (id, { cnpj, razao_social, arquivo, modo, substitui_id, itens_disputados }) => {
     const f = new FormData();
     f.append('cnpj', cnpj); f.append('razao_social', razao_social); f.append('arquivo', arquivo);
+    if (modo) f.append('modo', modo);
+    if (substitui_id) f.append('substitui_id', substitui_id);
+    if (Array.isArray(itens_disputados)) f.append('itens_disputados', JSON.stringify(itens_disputados));
     return chamar(`/pregoes/${id}/propostas`, { metodo: 'POST', formulario: f });
   },
   especificacoes: (propostaId) => chamar(`/propostas/${propostaId}/especificacoes`),
+  // Pesquisa na internet das linhas VERIFICAR EXTERNAMENTE (todas da empresa, ou só as avaliações indicadas).
+  pesquisarNaWeb: (propostaId, avaliacao_ids) => chamar(`/propostas/${propostaId}/pesquisa-web`, { metodo: 'POST', corpo: avaliacao_ids ? { avaliacao_ids } : {} }),
+  editarProposta: (propostaId, dados) => chamar(`/propostas/${propostaId}`, { metodo: 'PATCH', corpo: dados }),
+  // empresa = true: apaga todos os documentos da empresa no pregão; senão, só este documento.
+  excluirProposta: (propostaId, empresa = false) => chamar(`/propostas/${propostaId}${empresa ? '?empresa=1' : ''}`, { metodo: 'DELETE' }),
   atualizarRequisito: (id, patch) => chamar(`/requisitos/${id}`, { metodo: 'PATCH', corpo: patch }),
   validarTodos: (id, item_numero) => chamar(`/pregoes/${id}/requisitos/validar-todos`, { metodo: 'POST', corpo: { item_numero } }),
   iniciarAnalise: (id) => chamar(`/pregoes/${id}/analisar`, { metodo: 'POST' }),

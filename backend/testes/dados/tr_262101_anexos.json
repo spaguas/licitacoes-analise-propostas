@@ -1,0 +1,3057 @@
+{
+ "tabelas_itens": [
+  {
+   "pagina": 1,
+   "itens": [
+    {
+     "item": "1",
+     "lote": null,
+     "descricao": "ADAPTADOR HDMI PARA VGA",
+     "anexo": "I",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5789320"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "445782"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 20,
+     "valor_unitario_estimado": 23.75,
+     "valor_total_estimado": 475.0
+    },
+    {
+     "item": "2",
+     "lote": null,
+     "descricao": "ADAPTADOR ETHERNET RJ45 GIGABIT USB",
+     "anexo": "II",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6087183"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "470246"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 10,
+     "valor_unitario_estimado": 47.19,
+     "valor_total_estimado": 471.9
+    },
+    {
+     "item": "3",
+     "lote": null,
+     "descricao": "ADAPTADOR WIRELESS USB",
+     "anexo": "III",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6355820"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "394725"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 20,
+     "valor_unitario_estimado": 98.99,
+     "valor_total_estimado": 1979.8
+    },
+    {
+     "item": "4",
+     "lote": null,
+     "descricao": "BATERIA CR2032",
+     "anexo": "IV",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5428270"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "313931"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 100,
+     "valor_unitario_estimado": 1.45,
+     "valor_total_estimado": 145.0
+    },
+    {
+     "item": "5",
+     "lote": null,
+     "descricao": "CABO HDMI 2 M",
+     "anexo": "V",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "3944115"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "628061"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 66,
+     "valor_unitario_estimado": 18.61,
+     "valor_total_estimado": 1228.26
+    },
+    {
+     "item": "6",
+     "lote": null,
+     "descricao": "CABO HDMI 10 M",
+     "anexo": "VI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5605024"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "606882"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 11,
+     "valor_unitario_estimado": 66.52,
+     "valor_total_estimado": 731.72
+    },
+    {
+     "item": "7",
+     "lote": null,
+     "descricao": "CAIXA DE CABO DE REDE CAT6 U/UTP",
+     "anexo": "VII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "2781573"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "468542"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 1,
+     "valor_unitario_estimado": 989.0,
+     "valor_total_estimado": 989.0
+    },
+    {
+     "item": "8",
+     "lote": null,
+     "descricao": "CONECTOR KEYSTONE RJ45 CAT6",
+     "anexo": "VIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6327060"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "473148"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 100,
+     "valor_unitario_estimado": 3.75,
+     "valor_total_estimado": 375.0
+    },
+    {
+     "item": "9",
+     "lote": null,
+     "descricao": "CONECTOR RJ45 CAT6 BLINDADO",
+     "anexo": "IX",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "3098800"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "382326"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 100,
+     "valor_unitario_estimado": 4.5,
+     "valor_total_estimado": 450.0
+    },
+    {
+     "item": "10",
+     "lote": null,
+     "descricao": "FONTE DE ALIMENTAÇÃO",
+     "anexo": "X",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5502357"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627126"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 57,
+     "valor_unitario_estimado": 950.0,
+     "valor_total_estimado": 54150.0
+    },
+    {
+     "item": "11",
+     "lote": null,
+     "descricao": "LIMPA CONTATO SPRAY",
+     "anexo": "XI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6076289"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "614808"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 14,
+     "valor_unitario_estimado": 21.74,
+     "valor_total_estimado": 304.36
+    },
+    {
+     "item": "12",
+     "lote": null,
+     "descricao": "MEMÓRIA RAM DDR4- 2666 8 GB",
+     "anexo": "XII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5616565"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627108"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 60,
+     "valor_unitario_estimado": 719.9,
+     "valor_total_estimado": 43194.0
+    },
+    {
+     "item": "13",
+     "lote": null,
+     "descricao": "MOUSE COM FIO",
+     "anexo": "XIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5176190"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "457752"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 98,
+     "valor_unitario_estimado": 48.0,
+     "valor_total_estimado": 4704.0
+    },
+    {
+     "item": "14",
+     "lote": null,
+     "descricao": "NVME 500 GB",
+     "anexo": "XIV",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6526462"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627122"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 28,
+     "valor_unitario_estimado": 650.0,
+     "valor_total_estimado": 18200.0
+    },
+    {
+     "item": "15",
+     "lote": null,
+     "descricao": "PILHA ALCALINA AAA",
+     "anexo": "XV",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5915775"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "432380"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 30,
+     "valor_unitario_estimado": 46.3,
+     "valor_total_estimado": 1389.0
+    },
+    {
+     "item": "16",
+     "lote": null,
+     "descricao": "PILHA ALCALINA AA",
+     "anexo": "XVI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5915775"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "419859"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 30,
+     "valor_unitario_estimado": 49.64,
+     "valor_total_estimado": 1489.2
+    },
+    {
+     "item": "17",
+     "lote": null,
+     "descricao": "PLACA DE REDE WIRELESS",
+     "anexo": "XVII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5288584"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "265763"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 25,
+     "valor_unitario_estimado": 109.99,
+     "valor_total_estimado": 2749.75
+    },
+    {
+     "item": "18",
+     "lote": null,
+     "descricao": "PROCESSADOR",
+     "anexo": "XVIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6524311"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "607892"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 3,
+     "valor_unitario_estimado": 1878.0,
+     "valor_total_estimado": 5634.0
+    },
+    {
+     "item": "19",
+     "lote": null,
+     "descricao": "PLACA MÃE",
+     "anexo": "XIX",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6230474"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627968"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 3,
+     "valor_unitario_estimado": 1102.74,
+     "valor_total_estimado": 3308.22
+    },
+    {
+     "item": "20",
+     "lote": null,
+     "descricao": "TECLADO COM FIO",
+     "anexo": "XX",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6112498"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "451819"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 95,
+     "valor_unitario_estimado": 72.75,
+     "valor_total_estimado": 6911.25
+    },
+    {
+     "item": "21",
+     "lote": null,
+     "descricao": "SSD 480 GB",
+     "anexo": "XXI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6421601"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "440662"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 85,
+     "valor_unitario_estimado": 423.11,
+     "valor_total_estimado": 35964.35
+    },
+    {
+     "item": "22",
+     "lote": null,
+     "descricao": "WEBCAM FULL HD 1080P",
+     "anexo": "XXII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6136630"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "474995"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 30,
+     "valor_unitario_estimado": 567.35,
+     "valor_total_estimado": 17020.5
+    },
+    {
+     "item": "23",
+     "lote": null,
+     "descricao": "FILTRO DE LINHA",
+     "anexo": "XXIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6191266"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "437670"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 46,
+     "valor_unitario_estimado": 37.01,
+     "valor_total_estimado": 1702.46
+    }
+   ]
+  },
+  {
+   "pagina": 16,
+   "itens": [
+    {
+     "item": "1",
+     "lote": null,
+     "descricao": "ADAPTADOR HDMI PARA VGA",
+     "anexo": "I",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5789320"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "445782"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 20,
+     "valor_unitario_estimado": 23.75,
+     "valor_total_estimado": 475.0
+    },
+    {
+     "item": "2",
+     "lote": null,
+     "descricao": "ADAPTADOR ETHERNET RJ45 GIGABIT USB",
+     "anexo": "II",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6087183"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "470246"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 10,
+     "valor_unitario_estimado": 47.19,
+     "valor_total_estimado": 471.9
+    },
+    {
+     "item": "3",
+     "lote": null,
+     "descricao": "ADAPTADOR WIRELESS USB",
+     "anexo": "III",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6355820"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "394725"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 20,
+     "valor_unitario_estimado": 98.99,
+     "valor_total_estimado": 1979.8
+    },
+    {
+     "item": "4",
+     "lote": null,
+     "descricao": "BATERIA CR2032",
+     "anexo": "IV",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5428270"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "313931"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 100,
+     "valor_unitario_estimado": 1.45,
+     "valor_total_estimado": 145.0
+    },
+    {
+     "item": "5",
+     "lote": null,
+     "descricao": "CABO HDMI 2 M",
+     "anexo": "V",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "3944115"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "628061"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 66,
+     "valor_unitario_estimado": 18.61,
+     "valor_total_estimado": 1228.26
+    },
+    {
+     "item": "6",
+     "lote": null,
+     "descricao": "CABO HDMI 10 M",
+     "anexo": "VI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5605024"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "606882"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 11,
+     "valor_unitario_estimado": 66.52,
+     "valor_total_estimado": 731.72
+    },
+    {
+     "item": "7",
+     "lote": null,
+     "descricao": "CAIXA DE CABO DE REDE CAT6 U/UTP",
+     "anexo": "VII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "2781573"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "468542"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 1,
+     "valor_unitario_estimado": 989.0,
+     "valor_total_estimado": 989.0
+    },
+    {
+     "item": "8",
+     "lote": null,
+     "descricao": "CONECTOR KEYSTONE RJ45 CAT6",
+     "anexo": "VIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6327060"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "473148"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 100,
+     "valor_unitario_estimado": 3.75,
+     "valor_total_estimado": 375.0
+    },
+    {
+     "item": "9",
+     "lote": null,
+     "descricao": "CONECTOR RJ45 CAT6 BLINDADO",
+     "anexo": "IX",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "3098800"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "382326"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 100,
+     "valor_unitario_estimado": 4.5,
+     "valor_total_estimado": 450.0
+    },
+    {
+     "item": "10",
+     "lote": null,
+     "descricao": "FONTE DE ALIMENTAÇÃO ATX",
+     "anexo": "X",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5502357"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627126"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 57,
+     "valor_unitario_estimado": 950.0,
+     "valor_total_estimado": 54150.0
+    },
+    {
+     "item": "11",
+     "lote": null,
+     "descricao": "LIMPA CONTATO SPRAY",
+     "anexo": "XI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6076289"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "614808"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 14,
+     "valor_unitario_estimado": 21.74,
+     "valor_total_estimado": 304.36
+    },
+    {
+     "item": "12",
+     "lote": null,
+     "descricao": "MEMÓRIA RAM DDR4- 2666 8 GB",
+     "anexo": "XII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5616565"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627108"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 60,
+     "valor_unitario_estimado": 719.9,
+     "valor_total_estimado": 43194.0
+    },
+    {
+     "item": "13",
+     "lote": null,
+     "descricao": "MOUSE COM FIO",
+     "anexo": "XIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5176190"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "457752"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 98,
+     "valor_unitario_estimado": 48.0,
+     "valor_total_estimado": 4704.0
+    },
+    {
+     "item": "14",
+     "lote": null,
+     "descricao": "NVME 500 GB",
+     "anexo": "XIV",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6526462"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627122"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 28,
+     "valor_unitario_estimado": 650.0,
+     "valor_total_estimado": 18200.0
+    },
+    {
+     "item": "15",
+     "lote": null,
+     "descricao": "PILHA ALCALINA AAA",
+     "anexo": "XV",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5915775"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "432380"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 30,
+     "valor_unitario_estimado": 46.3,
+     "valor_total_estimado": 1389.0
+    },
+    {
+     "item": "16",
+     "lote": null,
+     "descricao": "PILHA ALCALINA AA",
+     "anexo": "XVI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5915775"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "419859"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 30,
+     "valor_unitario_estimado": 49.64,
+     "valor_total_estimado": 1489.2
+    },
+    {
+     "item": "17",
+     "lote": null,
+     "descricao": "PLACA DE REDE WIRELESS",
+     "anexo": "XVII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "5288584"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "265763"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 25,
+     "valor_unitario_estimado": 109.99,
+     "valor_total_estimado": 2749.75
+    },
+    {
+     "item": "18",
+     "lote": null,
+     "descricao": "PROCESSADOR",
+     "anexo": "XVIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6524311"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "607892"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 3,
+     "valor_unitario_estimado": 1878.0,
+     "valor_total_estimado": 5634.0
+    },
+    {
+     "item": "19",
+     "lote": null,
+     "descricao": "PLACA MÃE",
+     "anexo": "XIX",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6230474"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "627968"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 3,
+     "valor_unitario_estimado": 1102.74,
+     "valor_total_estimado": 3308.22
+    },
+    {
+     "item": "20",
+     "lote": null,
+     "descricao": "TECLADO COM FIO",
+     "anexo": "XX",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6112498"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "451819"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 95,
+     "valor_unitario_estimado": 72.75,
+     "valor_total_estimado": 6911.25
+    },
+    {
+     "item": "21",
+     "lote": null,
+     "descricao": "SSD 480GB",
+     "anexo": "XXI",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6421601"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "440662"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 85,
+     "valor_unitario_estimado": 423.11,
+     "valor_total_estimado": 35964.35
+    },
+    {
+     "item": "22",
+     "lote": null,
+     "descricao": "WEBCAM FULL HD 1080P",
+     "anexo": "XXII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6136630"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "474995"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 30,
+     "valor_unitario_estimado": 567.35,
+     "valor_total_estimado": 17020.5
+    },
+    {
+     "item": "23",
+     "lote": null,
+     "descricao": "FILTRO DE LINHA",
+     "anexo": "XXIII",
+     "codigos_catalogo": [
+      {
+       "tipo": "CATMAT BEC",
+       "codigo": "6191266"
+      },
+      {
+       "tipo": "COMPRAS",
+       "codigo": "437670"
+      }
+     ],
+     "unidade": null,
+     "quantidade": 46,
+     "valor_unitario_estimado": 37.01,
+     "valor_total_estimado": 1702.46
+    }
+   ]
+  }
+ ],
+ "anexos_especificacao": [
+  {
+   "romano": "I",
+   "titulo": "10. Anexo I - Adaptador HDMI para VGA",
+   "nome": "Adaptador HDMI para VGA",
+   "pagina": 18,
+   "objeto": "ADAPTADOR HDMI para VGA",
+   "quantidade": 20,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "ADAPTADOR",
+     "valor": "HDMI para VGA",
+     "pagina": 18,
+     "texto": "ADAPTADOR: HDMI para VGA"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RESOLUÇÃO MÁXIMA",
+     "valor": "1080p (Full HD)",
+     "pagina": 18,
+     "texto": "RESOLUÇÃO MÁXIMA: 1080p (Full HD)"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "ENTRADA",
+     "valor": "HDMI (macho)",
+     "pagina": 18,
+     "texto": "ENTRADA: HDMI (macho)"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "SAÍDA",
+     "valor": "VGA (fêmea)",
+     "pagina": 18,
+     "texto": "SAÍDA: VGA (fêmea)"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PLUG AND PLAY",
+     "valor": "Sim",
+     "pagina": 18,
+     "texto": "PLUG AND PLAY: Sim"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 18,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "II",
+   "titulo": "11. Anexo II - Adaptador Ethernet RJ-45 USB",
+   "nome": "Adaptador Ethernet RJ-45 USB",
+   "pagina": 19,
+   "objeto": "ADAPTADOR ETHERNET RJ45 - USB",
+   "quantidade": 10,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO",
+     "valor": "Adaptador Ethernet",
+     "pagina": 19,
+     "texto": "TIPO: Adaptador Ethernet"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONECTIVIDADE",
+     "valor": "USB 3.0 / RJ45",
+     "pagina": 19,
+     "texto": "CONECTIVIDADE: USB 3.0 / RJ45"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RECURSOS",
+     "valor": "Suporta 10/100/1000Mbps; Suporta Auto MDIX Compatível com Windows 10/11; Instalação Plug and Play",
+     "pagina": 19,
+     "texto": "RECURSOS: Suporta 10/100/1000Mbps; Suporta Auto MDIX Compatível com Windows 10/11; Instalação Plug and Play"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CABO",
+     "valor": "No máximo 15 cm de comprimento",
+     "pagina": 19,
+     "texto": "CABO: No máximo 15 cm de comprimento"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 19,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "III",
+   "titulo": "12. Anexo III - Adaptador Wireless USB",
+   "nome": "Adaptador Wireless USB",
+   "pagina": 20,
+   "objeto": "ADAPTADOR WIRELESS USB",
+   "quantidade": 20,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INTERFACE",
+     "valor": "USB",
+     "pagina": 20,
+     "texto": "INTERFACE: USB"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TECNOLOGIA",
+     "valor": "WIFI 6 (802.11AX)",
+     "pagina": 20,
+     "texto": "TECNOLOGIA: WIFI 6 (802.11AX)"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "VELOCIDADE",
+     "valor": "1200 Mbps (5 GHz); 570 Mbps (2.4 GHz)",
+     "pagina": 20,
+     "texto": "VELOCIDADE: 1200 Mbps (5 GHz); 570 Mbps (2.4 GHz)"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÃO WIRELESS",
+     "valor": "IEEE 802.11a/b/g/n/ac/ax",
+     "pagina": 20,
+     "texto": "PADRÃO WIRELESS: IEEE 802.11a/b/g/n/ac/ax"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "POTÊNCIA",
+     "valor": "5 GHz = 10dBm; 2.4 GHz = 10dBm",
+     "pagina": 20,
+     "texto": "POTÊNCIA: 5 GHz = 10dBm; 2.4 GHz = 10dBm"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "ANTENA",
+     "valor": "2 x Antenas Dual-Band",
+     "pagina": 20,
+     "texto": "ANTENA: 2 x Antenas Dual-Band"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "REQUERIMENTO DO SISTEMA",
+     "valor": "Compatível com Windows 10/11",
+     "pagina": 20,
+     "texto": "REQUERIMENTO DO SISTEMA: Compatível com Windows 10/11"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 20,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "IV",
+   "titulo": "13. Anexo IV - Bateria CR 2032",
+   "nome": "Bateria CR 2032",
+   "pagina": 21,
+   "objeto": "BATERIA CR 2032",
+   "quantidade": 100,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO",
+     "valor": "Bateria de lítio tipo moeda para placa-mãe/PC",
+     "pagina": 21,
+     "texto": "TIPO: Bateria de lítio tipo moeda para placa-mãe/PC"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "MODELO",
+     "valor": "CR2032",
+     "pagina": 21,
+     "texto": "MODELO: CR2032"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TENSÃO NOMINAL",
+     "valor": "3 V",
+     "pagina": 21,
+     "texto": "TENSÃO NOMINAL: 3 V"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "QUÍMICA",
+     "valor": "Dióxido de manganês-lítio",
+     "pagina": 21,
+     "texto": "QUÍMICA: Dióxido de manganês-lítio"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FORMATO",
+     "valor": "Circular, tipo moeda",
+     "pagina": 21,
+     "texto": "FORMATO: Circular, tipo moeda"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CAPACIDADE",
+     "valor": "Aproximadamente 200 mAh a 240 mAh, dependendo do fabricante",
+     "pagina": 21,
+     "texto": "CAPACIDADE: Aproximadamente 200 mAh a 240 mAh, dependendo do fabricante"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RECARREGÁVEL",
+     "valor": "Não",
+     "pagina": 21,
+     "texto": "RECARREGÁVEL: Não"
+    }
+   ]
+  },
+  {
+   "romano": "V",
+   "titulo": "14. Anexo V - Cabo HDMI 2 Metros",
+   "nome": "Cabo HDMI 2 Metros",
+   "pagina": 22,
+   "objeto": "CABO HDMI 2 METROS",
+   "quantidade": 66,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO",
+     "valor": "Cabo HDMI macho x macho",
+     "pagina": 22,
+     "texto": "TIPO: Cabo HDMI macho x macho"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPRIMENTO",
+     "valor": "2 metros",
+     "pagina": 22,
+     "texto": "COMPRIMENTO: 2 metros"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONECTORES",
+     "valor": "2 conectores HDMI tipo A macho",
+     "pagina": 22,
+     "texto": "CONECTORES: 2 conectores HDMI tipo A macho"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÃO MÍNIMO",
+     "valor": "HDMI 2.0 ou superior",
+     "pagina": 22,
+     "texto": "PADRÃO MÍNIMO: HDMI 2.0 ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RESOLUÇÃO SUPORTADA",
+     "valor": "Full HD",
+     "pagina": 22,
+     "texto": "RESOLUÇÃO SUPORTADA: Full HD"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TRANSMISSÃO DE ÁUDIO E VÍDEO",
+     "valor": "Sim",
+     "pagina": 22,
+     "texto": "TRANSMISSÃO DE ÁUDIO E VÍDEO: Sim"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "REVESTIMENTO EXTERNO",
+     "valor": "PVC flexível ou material equivalente",
+     "pagina": 22,
+     "texto": "REVESTIMENTO EXTERNO: PVC flexível ou material equivalente"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPATIBILIDADE",
+     "valor": "Compatível com computadores, notebooks, monitores, TVs, projetores e demais dispositivos; HDMI",
+     "pagina": 22,
+     "texto": "COMPATIBILIDADE: Compatível com computadores, notebooks, monitores, TVs, projetores e demais dispositivos; HDMI"
+    }
+   ]
+  },
+  {
+   "romano": "VI",
+   "titulo": "15. Anexo VI - Cabo HDMI 10 Metros",
+   "nome": "Cabo HDMI 10 Metros",
+   "pagina": 23,
+   "objeto": "CABO HDMI 10 METROS",
+   "quantidade": 11,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPRIMENTO",
+     "valor": "10 Metros",
+     "pagina": 23,
+     "texto": "COMPRIMENTO: 10 Metros"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RESOLUÇÃO",
+     "valor": "4K (3840x2160)",
+     "pagina": 23,
+     "texto": "RESOLUÇÃO: 4K (3840x2160)"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "VELOCIDADE DE TRANSMISSÃO",
+     "valor": "18 Gbps ou superior",
+     "pagina": 23,
+     "texto": "VELOCIDADE DE TRANSMISSÃO: 18 Gbps ou superior"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "SUPORTA 3D",
+     "valor": "Sim",
+     "pagina": 23,
+     "texto": "SUPORTA 3D: Sim"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CANAIS DE ÁUDIO",
+     "valor": "32 ou superior",
+     "pagina": 23,
+     "texto": "CANAIS DE ÁUDIO: 32 ou superior"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "Áudio Dolby HD",
+     "valor": "Sim",
+     "pagina": 23,
+     "texto": "Áudio Dolby HD: Sim"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "Áudio DTS HD",
+     "valor": "Sim",
+     "pagina": 23,
+     "texto": "Áudio DTS HD: Sim"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "REVESTIMENTO",
+     "valor": "PVC",
+     "pagina": 23,
+     "texto": "REVESTIMENTO: PVC"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 23,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "VII",
+   "titulo": "16. Anexo VII - Caixa de cabos de rede Cat6",
+   "nome": "Caixa de cabos de rede Cat6",
+   "pagina": 24,
+   "objeto": "CABO DE REDE CAT6 UTP",
+   "quantidade": 1,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CATEGORIA",
+     "valor": "Categoria 6 (CAT6)",
+     "pagina": 24,
+     "texto": "CATEGORIA: Categoria 6 (CAT6)"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE CABO",
+     "valor": "U/UTP (sem blindagem)",
+     "pagina": 24,
+     "texto": "TIPO DE CABO: U/UTP (sem blindagem)"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONDUTOR",
+     "valor": "24 AWG (4 pares)",
+     "pagina": 24,
+     "texto": "CONDUTOR: 24 AWG (4 pares)"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "ISOLAMENTO DOS CONDUTORES",
+     "valor": "Polietileno especial (PE)",
+     "pagina": 24,
+     "texto": "ISOLAMENTO DOS CONDUTORES: Polietileno especial (PE)"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CAPA EXTERNA",
+     "valor": "PVC retardante a chama (classificação CMX)",
+     "pagina": 24,
+     "texto": "CAPA EXTERNA: PVC retardante a chama (classificação CMX)"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "DIÂMETRO EXTERNO APROX.",
+     "valor": "6 mm",
+     "pagina": 24,
+     "texto": "DIÂMETRO EXTERNO APROX.: 6 mm"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PROVA DE TENSÃO ELÉTRICA",
+     "valor": "2500 VDC por 3 s entre condutores",
+     "pagina": 24,
+     "texto": "PROVA DE TENSÃO ELÉTRICA: 2500 VDC por 3 s entre condutores"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "NORMAS E PADRÕES",
+     "valor": "ANSI/TIA ou norma equivalente aplicável à Cat 6; ISO/IEC 11801 ou equivalente; Normas nacionais ou equivalente; RoHS ou equivalente",
+     "pagina": 24,
+     "texto": "NORMAS E PADRÕES: ANSI/TIA ou norma equivalente aplicável à Cat 6; ISO/IEC 11801 ou equivalente; Normas nacionais ou equivalente; RoHS ou equivalente"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 24,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "VIII",
+   "titulo": "17. Anexo VIII - Conector keystone RJ45 Cat6",
+   "nome": "Conector keystone RJ45 Cat6",
+   "pagina": 25,
+   "objeto": "CONECTOR KEYSTONE RJ45 CAT6",
+   "quantidade": 100,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE CONECTOR",
+     "valor": "Keystone Jack RJ45 fêmea",
+     "pagina": 25,
+     "texto": "TIPO DE CONECTOR: Keystone Jack RJ45 fêmea"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CATEGORIA",
+     "valor": "Cat6",
+     "pagina": 25,
+     "texto": "CATEGORIA: Cat6"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "APLICAÇÃO",
+     "valor": "Cabeamento estruturado de redes de dados",
+     "pagina": 25,
+     "texto": "APLICAÇÃO: Cabeamento estruturado de redes de dados"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÃO DE CONEXÃO",
+     "valor": "RJ45 / 8P8C",
+     "pagina": 25,
+     "texto": "PADRÃO DE CONEXÃO: RJ45 / 8P8C"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPATIBILIDADE DE CABO",
+     "valor": "Cabo U/UTP, F/UTP ou equivalente Cat6",
+     "pagina": 25,
+     "texto": "COMPATIBILIDADE DE CABO: Cabo U/UTP, F/UTP ou equivalente Cat6"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONDUTORES SUPORTADOS",
+     "valor": "22 a 26 AWG, conforme fabricante",
+     "pagina": 25,
+     "texto": "CONDUTORES SUPORTADOS: 22 a 26 AWG, conforme fabricante"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÕES DE PINAGEM",
+     "valor": "T568A e T568B",
+     "pagina": 25,
+     "texto": "PADRÕES DE PINAGEM: T568A e T568B"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "VELOCIDADE SUPORTADA",
+     "valor": "Até 1 Gbps em 100 metros; pode suportar até 10 Gbps em distâncias menores, conforme infraestrutura",
+     "pagina": 25,
+     "texto": "VELOCIDADE SUPORTADA: Até 1 Gbps em 100 metros; pode suportar até 10 Gbps em distâncias menores, conforme infraestrutura"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPATIBILIDADE",
+     "valor": "Patch panel, espelho 4x2, caixa de sobrepor, tomadas modulares e racks",
+     "pagina": 25,
+     "texto": "COMPATIBILIDADE: Patch panel, espelho 4x2, caixa de sobrepor, tomadas modulares e racks"
+    },
+    {
+     "codigo": "2.1.10",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "NORMAS DE REFERÊNCIA",
+     "valor": "Compatível com requisitos de cabeamento estruturado ANSI/TIA-568 e ISO/IEC 11801, ou equivalentes",
+     "pagina": 25,
+     "texto": "NORMAS DE REFERÊNCIA: Compatível com requisitos de cabeamento estruturado ANSI/TIA-568 e ISO/IEC 11801, ou equivalentes"
+    }
+   ]
+  },
+  {
+   "romano": "IX",
+   "titulo": "18. Anexo IX - Conector RJ45 Cat6 blindado",
+   "nome": "Conector RJ45 Cat6 blindado",
+   "pagina": 26,
+   "objeto": "CONECTOR RJ45 CAT6 BLINDADO",
+   "quantidade": 100,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE CONECTOR",
+     "valor": "Plug RJ45 macho blindado",
+     "pagina": 26,
+     "texto": "TIPO DE CONECTOR: Plug RJ45 macho blindado"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CATEGORIA",
+     "valor": "Cat6",
+     "pagina": 26,
+     "texto": "CATEGORIA: Cat6"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÃO DE CONEXÃO",
+     "valor": "RJ45 / 8P8C",
+     "pagina": 26,
+     "texto": "PADRÃO DE CONEXÃO: RJ45 / 8P8C"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "APLICAÇÃO",
+     "valor": "Terminação de cabos de rede Ethernet",
+     "pagina": 26,
+     "texto": "APLICAÇÃO: Terminação de cabos de rede Ethernet"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE CABO COMPATÍVEL",
+     "valor": "Cabo Cat6 blindado, F/UTP, S/FTP, SF/UTP ou equivalente",
+     "pagina": 26,
+     "texto": "TIPO DE CABO COMPATÍVEL: Cabo Cat6 blindado, F/UTP, S/FTP, SF/UTP ou equivalente"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONDUTORES SUPORTADOS",
+     "valor": "Normalmente 23 a 26 AWG, conforme fabricante",
+     "pagina": 26,
+     "texto": "CONDUTORES SUPORTADOS: Normalmente 23 a 26 AWG, conforme fabricante"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FREQUÊNCIA DE OPERAÇÃO",
+     "valor": "Até 250 MHz",
+     "pagina": 26,
+     "texto": "FREQUÊNCIA DE OPERAÇÃO: Até 250 MHz"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "VELOCIDADE SUPORTADA",
+     "valor": "Até 1 Gbps em até 100 metros, conforme padrão da infraestrutura",
+     "pagina": 26,
+     "texto": "VELOCIDADE SUPORTADA: Até 1 Gbps em até 100 metros, conforme padrão da infraestrutura"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE TERMINAÇÃO",
+     "valor": "Crimpagem",
+     "pagina": 26,
+     "texto": "TIPO DE TERMINAÇÃO: Crimpagem"
+    },
+    {
+     "codigo": "2.1.10",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PINAGEM",
+     "valor": "Compatível com padrões T568A e T568B",
+     "pagina": 26,
+     "texto": "PINAGEM: Compatível com padrões T568A e T568B"
+    },
+    {
+     "codigo": "2.1.11",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "BLINDAGEM",
+     "valor": "Corpo metálico ou revestimento metálico para proteção contra EMI/RFI",
+     "pagina": 26,
+     "texto": "BLINDAGEM: Corpo metálico ou revestimento metálico para proteção contra EMI/RFI"
+    },
+    {
+     "codigo": "2.1.12",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONTATOS",
+     "valor": "8 contatos metálicos, preferencialmente banhados a ouro ou material equivalente",
+     "pagina": 26,
+     "texto": "CONTATOS: 8 contatos metálicos, preferencialmente banhados a ouro ou material equivalente"
+    },
+    {
+     "codigo": "2.1.13",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TRAVA",
+     "valor": "Trava plástica ou reforçada para fixação ao equipamento",
+     "pagina": 26,
+     "texto": "TRAVA: Trava plástica ou reforçada para fixação ao equipamento"
+    },
+    {
+     "codigo": "2.1.14",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPATIBILIDADE",
+     "valor": "Switches, patch panels, roteadores, access points, computadores, câmeras IP e demais equipamentos com porta RJ45",
+     "pagina": 26,
+     "texto": "COMPATIBILIDADE: Switches, patch panels, roteadores, access points, computadores, câmeras IP e demais equipamentos com porta RJ45"
+    },
+    {
+     "codigo": "2.1.15",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "NORMAS DE REFERÊNCIA",
+     "valor": "ANSI/TIA-568, ISO/IEC 11801, IEC 60603-7 ou equivalentes",
+     "pagina": 26,
+     "texto": "NORMAS DE REFERÊNCIA: ANSI/TIA-568, ISO/IEC 11801, IEC 60603-7 ou equivalentes"
+    }
+   ]
+  },
+  {
+   "romano": "X",
+   "titulo": "19. Anexo X - Fonte de alimentação ATX",
+   "nome": "Fonte de alimentação ATX",
+   "pagina": 27,
+   "objeto": "FONTE DE ALIMENTAÇÃO",
+   "quantidade": 57,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FORMATO",
+     "valor": "ATX",
+     "pagina": 27,
+     "texto": "FORMATO: ATX"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "POTÊNCIA",
+     "valor": "No mínimo 800W",
+     "pagina": 27,
+     "texto": "POTÊNCIA: No mínimo 800W"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "ENTRADA CA",
+     "valor": "100-240V",
+     "pagina": 27,
+     "texto": "ENTRADA CA: 100-240V"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FREQUÊNCIA",
+     "valor": "47/63Hz",
+     "pagina": 27,
+     "texto": "FREQUÊNCIA: 47/63Hz"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CERTIFICAÇÃO",
+     "valor": "80 PLUS GOLD ou equivalente",
+     "pagina": 27,
+     "texto": "CERTIFICAÇÃO: 80 PLUS GOLD ou equivalente"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONECTORES",
+     "valor": "No mínimo 1 x M/B 20+4 pinos; No mínimo 2 x CPU 4+4 pinos; No mínimo 2 x PCI-E 6+2 pinos; No mínimo 4 x IDE 4Pin; No mínimo 4 x SATA",
+     "pagina": 27,
+     "texto": "CONECTORES: No mínimo 1 x M/B 20+4 pinos; No mínimo 2 x CPU 4+4 pinos; No mínimo 2 x PCI-E 6+2 pinos; No mínimo 4 x IDE 4Pin; No mínimo 4 x SATA"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 27,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CABEAMENTO MODULAR",
+     "valor": "Sim",
+     "pagina": 27,
+     "texto": "CABEAMENTO MODULAR: Sim"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "MTBF",
+     "valor": "No mínimo 90.000",
+     "pagina": 27,
+     "texto": "MTBF: No mínimo 90.000"
+    },
+    {
+     "codigo": "2.1.10",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "EFICIÊNCIA ENERGÉTICA",
+     "valor": "No mínimo 80%",
+     "pagina": 27,
+     "texto": "EFICIÊNCIA ENERGÉTICA: No mínimo 80%"
+    },
+    {
+     "codigo": "2.1.11",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "Sistemas de Proteção",
+     "valor": "Proteção contra sobrecarga de energia; Proteção contra subtensão; Proteção contra sobretensão; Proteção contra curto-circuito; Proteção contra surtos e picos; Proteção contra superaquecimento",
+     "pagina": 27,
+     "texto": "Sistemas de Proteção: Proteção contra sobrecarga de energia; Proteção contra subtensão; Proteção contra sobretensão; Proteção contra curto-circuito; Proteção contra surtos e picos; Proteção contra superaquecimento"
+    }
+   ]
+  },
+  {
+   "romano": "XI",
+   "titulo": "20. Anexo XI - Limpa contato spray",
+   "nome": "Limpa contato spray",
+   "pagina": 28,
+   "objeto": "LIMPA CONTATO SPRAY",
+   "quantidade": 14,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE PRODUTO",
+     "valor": "Limpa contato elétrico/eletrônico em spray",
+     "pagina": 28,
+     "texto": "TIPO DE PRODUTO: Limpa contato elétrico/eletrônico em spray"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "APLICAÇÃO",
+     "valor": "Limpeza de contatos elétricos, conectores, placas, slots e componentes eletrônicos",
+     "pagina": 28,
+     "texto": "APLICAÇÃO: Limpeza de contatos elétricos, conectores, placas, slots e componentes eletrônicos"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FORMA DE APRESENTAÇÃO",
+     "valor": "Aerossol/spray",
+     "pagina": 28,
+     "texto": "FORMA DE APRESENTAÇÃO: Aerossol/spray"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "VOLUME RECOMENDADO",
+     "valor": "300 ml ou superior",
+     "pagina": 28,
+     "texto": "VOLUME RECOMENDADO: 300 ml ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE SECAGEM",
+     "valor": "Secagem rápida",
+     "pagina": 28,
+     "texto": "TIPO DE SECAGEM: Secagem rápida"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RESÍDUO APÓS APLICAÇÃO",
+     "valor": "Não deve deixar resíduos oleosos ou condutivos",
+     "pagina": 28,
+     "texto": "RESÍDUO APÓS APLICAÇÃO: Não deve deixar resíduos oleosos ou condutivos"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONDUTIVIDADE ELÉTRICA",
+     "valor": "Produto não condutivo quando aplicado conforme orientação do fabricante",
+     "pagina": 28,
+     "texto": "CONDUTIVIDADE ELÉTRICA: Produto não condutivo quando aplicado conforme orientação do fabricante"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "AÇÃO DE LIMPEZA",
+     "valor": "Remove poeira, gordura, oleosidade, umidade e oxidação superficial leve",
+     "pagina": 28,
+     "texto": "AÇÃO DE LIMPEZA: Remove poeira, gordura, oleosidade, umidade e oxidação superficial leve"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "USO EM INFORMÁTICA",
+     "valor": "Placas-mãe, memórias RAM, placas de vídeo, fontes, conectores, slots PCI/PCIe, portas USB, RJ45, HDMI e similares",
+     "pagina": 28,
+     "texto": "USO EM INFORMÁTICA: Placas-mãe, memórias RAM, placas de vídeo, fontes, conectores, slots PCI/PCIe, portas USB, RJ45, HDMI e similares"
+    },
+    {
+     "codigo": "2.1.10",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "BICO APLICADOR",
+     "valor": "Sim",
+     "pagina": 28,
+     "texto": "BICO APLICADOR: Sim"
+    },
+    {
+     "codigo": "2.1.11",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "EVAPORAÇÃO",
+     "valor": "Rápida",
+     "pagina": 28,
+     "texto": "EVAPORAÇÃO: Rápida"
+    },
+    {
+     "codigo": "2.1.12",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INFLAMBILIDADE",
+     "valor": "Preferencialmente não inflamável",
+     "pagina": 28,
+     "texto": "INFLAMBILIDADE: Preferencialmente não inflamável"
+    },
+    {
+     "codigo": "2.1.13",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "SEGURANÇA",
+     "valor": "FISPQ/FDS — Ficha de Informação de Segurança de Produto Químico",
+     "pagina": 28,
+     "texto": "SEGURANÇA: FISPQ/FDS — Ficha de Informação de Segurança de Produto Químico"
+    },
+    {
+     "codigo": "2.1.14",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "NORMAS",
+     "valor": "Produto adequado para uso eletroeletrônico, conforme especificação do fabricante",
+     "pagina": 28,
+     "texto": "NORMAS: Produto adequado para uso eletroeletrônico, conforme especificação do fabricante"
+    }
+   ]
+  },
+  {
+   "romano": "XII",
+   "titulo": "21. Anexo XII - Memória RAM DDR4-2666 8 GB",
+   "nome": "Memória RAM DDR4-2666 8 GB",
+   "pagina": 29,
+   "objeto": "MEMORIA RAM DDR4-2666 8GB",
+   "quantidade": 60,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CAPACIDADE",
+     "valor": "8GB",
+     "pagina": 29,
+     "texto": "CAPACIDADE: 8GB"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE MEMÓRIA",
+     "valor": "DDR4",
+     "pagina": 29,
+     "texto": "TIPO DE MEMÓRIA: DDR4"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FREQUÊNCIA",
+     "valor": "2666 MHz (PC4-21300)",
+     "pagina": 29,
+     "texto": "FREQUÊNCIA: 2666 MHz (PC4-21300)"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "LATÊNCIA CAS",
+     "valor": "CL19 ou inferior",
+     "pagina": 29,
+     "texto": "LATÊNCIA CAS: CL19 ou inferior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FATOR DE FORMA",
+     "valor": "288 pinos",
+     "pagina": 29,
+     "texto": "FATOR DE FORMA: 288 pinos"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TENSÃO DE OPERAÇÃO",
+     "valor": "1.2V",
+     "pagina": 29,
+     "texto": "TENSÃO DE OPERAÇÃO: 1.2V"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 29,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COM CORREÇÂO DE ERRO (ECC)",
+     "valor": "Sim",
+     "pagina": 29,
+     "texto": "COM CORREÇÂO DE ERRO (ECC): Sim"
+    }
+   ]
+  },
+  {
+   "romano": "XIII",
+   "titulo": "22. Anexo XIII - Mouse com fio",
+   "nome": "Mouse com fio",
+   "pagina": 30,
+   "objeto": "MOUSE COM FIO",
+   "quantidade": 98,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÃO",
+     "valor": "Com fio",
+     "pagina": 30,
+     "texto": "PADRÃO: Com fio"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INTERFACE",
+     "valor": "USB",
+     "pagina": 30,
+     "texto": "INTERFACE: USB"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE SENSOR",
+     "valor": "Óptico",
+     "pagina": 30,
+     "texto": "TIPO DE SENSOR: Óptico"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RESOLUÇÃO",
+     "valor": "1000 DPI ou superior",
+     "pagina": 30,
+     "texto": "RESOLUÇÃO: 1000 DPI ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "BOTÃO",
+     "valor": "3 (clique esquerdo/direito, clique no botão do meio)",
+     "pagina": 30,
+     "texto": "BOTÃO: 3 (clique esquerdo/direito, clique no botão do meio)"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "ERGONÔMICA",
+     "valor": "Sim",
+     "pagina": 30,
+     "texto": "ERGONÔMICA: Sim"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CABO",
+     "valor": "1,80 m ou superior",
+     "pagina": 30,
+     "texto": "CABO: 1,80 m ou superior"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 30,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "AMBIDESTRO",
+     "valor": "Sim",
+     "pagina": 30,
+     "texto": "AMBIDESTRO: Sim"
+    }
+   ]
+  },
+  {
+   "romano": "XV",
+   "titulo": "23. Anexo XV - NVME 500GB",
+   "nome": "NVME 500GB",
+   "pagina": 31,
+   "objeto": "ARMAZENAMENTO (NVME)",
+   "quantidade": 28,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FORMATO FÍSICO",
+     "valor": "M.2 2280",
+     "pagina": 31,
+     "texto": "FORMATO FÍSICO: M.2 2280"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INTERFACE DE COMUNICAÇÃO",
+     "valor": "PCIe 4.0 x4",
+     "pagina": 31,
+     "texto": "INTERFACE DE COMUNICAÇÃO: PCIe 4.0 x4"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CAPACIDADE",
+     "valor": "500 GB ou superior",
+     "pagina": 31,
+     "texto": "CAPACIDADE: 500 GB ou superior"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GRAVAÇÃO SEQUENCIAL",
+     "valor": "2.900 MB/s ou superior",
+     "pagina": 31,
+     "texto": "GRAVAÇÃO SEQUENCIAL: 2.900 MB/s ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "LEITURA SEQUENCIAL",
+     "valor": "Leitura sequencial mínima compatível com SSD; NVMe PCIe 4.0 x4 de uso corporativo, preferencialmente igual ou superior a 4.500 MB/s",
+     "pagina": 31,
+     "texto": "LEITURA SEQUENCIAL: Leitura sequencial mínima compatível com SSD; NVMe PCIe 4.0 x4 de uso corporativo, preferencialmente igual ou superior a 4.500 MB/s"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE MEMÓRIA FLASH",
+     "valor": "Tecnologia NAND 3D ou superior",
+     "pagina": 31,
+     "texto": "TIPO DE MEMÓRIA FLASH: Tecnologia NAND 3D ou superior"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 31,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TBW",
+     "valor": "No mínimo 300 TBW ou superior",
+     "pagina": 31,
+     "texto": "TBW: No mínimo 300 TBW ou superior"
+    }
+   ]
+  },
+  {
+   "romano": "XV",
+   "titulo": "24. Anexo XV - Pilha alcalina AAA",
+   "nome": "Pilha alcalina AAA",
+   "pagina": 32,
+   "objeto": "PILHA ALCALINA AAA",
+   "quantidade": 30,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE PRODUTO",
+     "valor": "Pilha alcalina descartável",
+     "pagina": 32,
+     "texto": "TIPO DE PRODUTO: Pilha alcalina descartável"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "MODELO",
+     "valor": "AAA",
+     "pagina": 32,
+     "texto": "MODELO: AAA"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TENSÃO NOMINAL",
+     "valor": "1,5 V",
+     "pagina": 32,
+     "texto": "TENSÃO NOMINAL: 1,5 V"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "QUÍMICA",
+     "valor": "Alcalina — dióxido de manganês e zinco",
+     "pagina": 32,
+     "texto": "QUÍMICA: Alcalina — dióxido de manganês e zinco"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FORMATO",
+     "valor": "Cilíndrico",
+     "pagina": 32,
+     "texto": "FORMATO: Cilíndrico"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CAPACIDADE",
+     "valor": "Aproximadamente 900 mAh a 1.200 mAh",
+     "pagina": 32,
+     "texto": "CAPACIDADE: Aproximadamente 900 mAh a 1.200 mAh"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RECARREGÁVEL",
+     "valor": "Não",
+     "pagina": 32,
+     "texto": "RECARREGÁVEL: Não"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "POLARIDADE",
+     "valor": "Polo positivo saliente e polo negativo plano",
+     "pagina": 32,
+     "texto": "POLARIDADE: Polo positivo saliente e polo negativo plano"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "EMBALAGEM",
+     "valor": "Cartela ou caixa de unidades múltiplas",
+     "pagina": 32,
+     "texto": "EMBALAGEM: Cartela ou caixa de unidades múltiplas"
+    }
+   ]
+  },
+  {
+   "romano": "XVI",
+   "titulo": "25. Anexo XVI - Pilha alcalina AA",
+   "nome": "Pilha alcalina AA",
+   "pagina": 33,
+   "objeto": "PILHA ALCALINA AA",
+   "quantidade": 30,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE PRODUTO",
+     "valor": "Pilha alcalina descartável",
+     "pagina": 33,
+     "texto": "TIPO DE PRODUTO: Pilha alcalina descartável"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "MODELO",
+     "valor": "AA",
+     "pagina": 33,
+     "texto": "MODELO: AA"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TENSÃO NOMINAL",
+     "valor": "1,5 V",
+     "pagina": 33,
+     "texto": "TENSÃO NOMINAL: 1,5 V"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "QUÍMICA",
+     "valor": "Alcalina — dióxido de manganês e zinco",
+     "pagina": 33,
+     "texto": "QUÍMICA: Alcalina — dióxido de manganês e zinco"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FORMATO",
+     "valor": "Cilíndrico",
+     "pagina": 33,
+     "texto": "FORMATO: Cilíndrico"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CAPACIDADE",
+     "valor": "Aproximadamente 2.000 mAh a 3.000 mAh",
+     "pagina": 33,
+     "texto": "CAPACIDADE: Aproximadamente 2.000 mAh a 3.000 mAh"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RECARREGÁVEL",
+     "valor": "Não",
+     "pagina": 33,
+     "texto": "RECARREGÁVEL: Não"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "POLARIDADE",
+     "valor": "Polo positivo saliente e polo negativo plano",
+     "pagina": 33,
+     "texto": "POLARIDADE: Polo positivo saliente e polo negativo plano"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "EMBALAGEM",
+     "valor": "Cartela ou caixa de unidades múltiplas",
+     "pagina": 33,
+     "texto": "EMBALAGEM: Cartela ou caixa de unidades múltiplas"
+    }
+   ]
+  },
+  {
+   "romano": "XVIII",
+   "titulo": "26. Anexo XVIII - Placa de rede wireless",
+   "nome": "Placa de rede wireless",
+   "pagina": 34,
+   "objeto": "PLACA DE REDE WIRELESS",
+   "quantidade": 25,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INTERFACE",
+     "valor": "PCI-E",
+     "pagina": 34,
+     "texto": "INTERFACE: PCI-E"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GANHO NA ANTENA",
+     "valor": "2dBi ou superior",
+     "pagina": 34,
+     "texto": "GANHO NA ANTENA: 2dBi ou superior"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "SEGURANÇA WIRELESS",
+     "valor": "Suporta WEP de 64/128 bits, WPA-PSK/WPA2-PSK",
+     "pagina": 34,
+     "texto": "SEGURANÇA WIRELESS: Suporta WEP de 64/128 bits, WPA-PSK/WPA2-PSK"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE ANTENA",
+     "valor": "Omnidirecional, destacável (RP-SMA)",
+     "pagina": 34,
+     "texto": "TIPO DE ANTENA: Omnidirecional, destacável (RP-SMA)"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÕES WIRELESS",
+     "valor": "IEEE 802.11n, IEEE 802.11g, IEEE 802.11b",
+     "pagina": 34,
+     "texto": "PADRÕES WIRELESS: IEEE 802.11n, IEEE 802.11g, IEEE 802.11b"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FREQUÊNCIA",
+     "valor": "Dual Band (2,5 GHz a 5Ghz)",
+     "pagina": 34,
+     "texto": "FREQUÊNCIA: Dual Band (2,5 GHz a 5Ghz)"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "LARGURA DE BANDA",
+     "valor": "2,5 GHz (>= 250 mbps), 5Ghz (>=600mbps)",
+     "pagina": 34,
+     "texto": "LARGURA DE BANDA: 2,5 GHz (>= 250 mbps), 5Ghz (>=600mbps)"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "REQUERIMENTO DO SISTEMA",
+     "valor": "Compatível com Windows 10/11",
+     "pagina": 34,
+     "texto": "REQUERIMENTO DO SISTEMA: Compatível com Windows 10/11"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TAMANHO DO ESPELHO",
+     "valor": "Perfil baixo (low profile) e Perfil alto (full height)",
+     "pagina": 34,
+     "texto": "TAMANHO DO ESPELHO: Perfil baixo (low profile) e Perfil alto (full height)"
+    },
+    {
+     "codigo": "2.1.10",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 34,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "XIX",
+   "titulo": "27. Anexo XIX - Processador",
+   "nome": "Processador",
+   "pagina": 35,
+   "objeto": "PROCESSADOR",
+   "quantidade": 3,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "NÚMERO DE NÚCLEOS",
+     "valor": "20 ou superior",
+     "pagina": 35,
+     "texto": "NÚMERO DE NÚCLEOS: 20 ou superior"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TOTAL DE THREADS",
+     "valor": "Compatível com a arquitetura do processador ofertado, comprovado por documentação técnica do fabricante.",
+     "pagina": 35,
+     "texto": "TOTAL DE THREADS: Compatível com a arquitetura do processador ofertado, comprovado por documentação técnica do fabricante."
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FREQUÊNCIA TURBO MÁXIMA",
+     "valor": "5.5 Ghz ou superior",
+     "pagina": 35,
+     "texto": "FREQUÊNCIA TURBO MÁXIMA: 5.5 Ghz ou superior"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FREQUÊNCIA BASE EFFICIENT-CORE",
+     "valor": "2.4 Ghz ou superior",
+     "pagina": 35,
+     "texto": "FREQUÊNCIA BASE EFFICIENT-CORE: 2.4 Ghz ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CACHE L2",
+     "valor": "27 MB ou superior",
+     "pagina": 35,
+     "texto": "CACHE L2: 27 MB ou superior"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GRÁFICO INTEGRADO NO PROCESSADOR",
+     "valor": "Sim",
+     "pagina": 35,
+     "texto": "GRÁFICO INTEGRADO NO PROCESSADOR: Sim"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPATIBILIDADE COM A PLACA-MÃE OFERTADA",
+     "valor": "O processador deverá ser integralmente compatível com a placa-mãe ofertada no mesmo lote, inclusive quanto ao soquete, chipset, geração/arquitetura suportada, memória e BIOS/UEFI, assegurando seu pleno reconhecimento e funcionamento, sem necessidade de substituição ou adaptação de componentes pela Contratante.",
+     "pagina": 35,
+     "texto": "COMPATIBILIDADE COM A PLACA-MÃE OFERTADA: O processador deverá ser integralmente compatível com a placa-mãe ofertada no mesmo lote, inclusive quanto ao soquete, chipset, geração/arquitetura suportada, memória e BIOS/UEFI, assegurando seu pleno reconhecimento e funcionamento, sem necessidade de substituição ou adaptação de componentes pela Contratante."
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COOLER",
+     "valor": "Compatível com o processador e com a placa-mãe ofertados, adequada às características térmicas e de potência do processador",
+     "pagina": 35,
+     "texto": "COOLER: Compatível com o processador e com a placa-mãe ofertados, adequada às características térmicas e de potência do processador"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 35,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "XIX",
+   "titulo": "28. Anexo XIX - Placa mãe",
+   "nome": "Placa mãe",
+   "pagina": 36,
+   "objeto": "PLACA MÃE",
+   "quantidade": 3,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FORMATO",
+     "valor": "ATX",
+     "pagina": 36,
+     "texto": "FORMATO: ATX"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "MEMÓRIA",
+     "valor": "Expansível 64GB ou superior; 2x slots ou superior; Compatível com slot DDR4; Frequência mínima de 2666 MHz",
+     "pagina": 36,
+     "texto": "MEMÓRIA: Expansível 64GB ou superior; 2x slots ou superior; Compatível com slot DDR4; Frequência mínima de 2666 MHz"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GRÁFICOS",
+     "valor": "1x HDMI; 1x VGA",
+     "pagina": 36,
+     "texto": "GRÁFICOS: 1x HDMI; 1x VGA"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "SLOTS DE EXPANSÃO",
+     "valor": "1 x PCIe 4.0 x16 ou superior",
+     "pagina": 36,
+     "texto": "SLOTS DE EXPANSÃO: 1 x PCIe 4.0 x16 ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INTERFACE DE ARMAZENAMENTO",
+     "valor": "4x SATA 6 Gb/s; 1x slot M.2 PCIe 4.0 x4 ou superior",
+     "pagina": 36,
+     "texto": "INTERFACE DE ARMAZENAMENTO: 4x SATA 6 Gb/s; 1x slot M.2 PCIe 4.0 x4 ou superior"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "USB",
+     "valor": "1x 3.2 Gen1 ou superior",
+     "pagina": 36,
+     "texto": "USB: 1x 3.2 Gen1 ou superior"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "REDE",
+     "valor": "Adaptador RJ45 Ethernet 1 Gbps ou superior",
+     "pagina": 36,
+     "texto": "REDE: Adaptador RJ45 Ethernet 1 Gbps ou superior"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "BIOS/UEFI",
+     "valor": "Deverá ser fornecida em versão compatível com o processador ofertado no mesmo lote e devidamente atualizada pelo fornecedor, quando necessário, de modo a permitir seu pleno reconhecimento e funcionamento desde a instalação.",
+     "pagina": 36,
+     "texto": "BIOS/UEFI: Deverá ser fornecida em versão compatível com o processador ofertado no mesmo lote e devidamente atualizada pelo fornecedor, quando necessário, de modo a permitir seu pleno reconhecimento e funcionamento desde a instalação."
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPATIBILIDADE COM O PROCESSADOR OFERTADO",
+     "valor": "A placa-mãe deverá ser integralmente compatível com o processador ofertado no mesmo lote, inclusive quanto ao soquete, chipset, geração/arquitetura suportada, memória e BIOS/UEFI, assegurando o reconhecimento e o pleno funcionamento do processador e dos recursos especificados, sem necessidade de substituição ou adaptação de componentes pela Contratante.",
+     "pagina": 36,
+     "texto": "COMPATIBILIDADE COM O PROCESSADOR OFERTADO: A placa-mãe deverá ser integralmente compatível com o processador ofertado no mesmo lote, inclusive quanto ao soquete, chipset, geração/arquitetura suportada, memória e BIOS/UEFI, assegurando o reconhecimento e o pleno funcionamento do processador e dos recursos especificados, sem necessidade de substituição ou adaptação de componentes pela Contratante."
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo de 12 meses",
+     "pagina": 36,
+     "texto": "GARANTIA: No mínimo de 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "XX",
+   "titulo": "29. Anexo XX - Teclado com fio",
+   "nome": "Teclado com fio",
+   "pagina": 37,
+   "objeto": "TECLADO COM FIO",
+   "quantidade": 95,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÃO",
+     "valor": "Com fio",
+     "pagina": 37,
+     "texto": "PADRÃO: Com fio"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INTERFACE",
+     "valor": "USB",
+     "pagina": 37,
+     "texto": "INTERFACE: USB"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONEXÃO",
+     "valor": "Plug and play",
+     "pagina": 37,
+     "texto": "CONEXÃO: Plug and play"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TECLAS",
+     "valor": "Perfil baixo e silenciosas",
+     "pagina": 37,
+     "texto": "TECLAS: Perfil baixo e silenciosas"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "DESIGN",
+     "valor": "Resistente a derramamentos de líquidos",
+     "pagina": 37,
+     "texto": "DESIGN: Resistente a derramamentos de líquidos"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "LAYOUT",
+     "valor": "ABNT2",
+     "pagina": 37,
+     "texto": "LAYOUT: ABNT2"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TECLADO NUMÉRICO",
+     "valor": "Sim",
+     "pagina": 37,
+     "texto": "TECLADO NUMÉRICO: Sim"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CABO",
+     "valor": "No mínimo 1,5 metros",
+     "pagina": 37,
+     "texto": "CABO: No mínimo 1,5 metros"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 37,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    }
+   ]
+  },
+  {
+   "romano": "XXI",
+   "titulo": "30. Anexo XXI - SSD 480GB",
+   "nome": "SSD 480GB",
+   "pagina": 38,
+   "objeto": "ARMAZENAMENTO (SSD)",
+   "quantidade": 85,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO",
+     "valor": "SSD (2.5'')",
+     "pagina": 38,
+     "texto": "TIPO: SSD (2.5'')"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INTERFACE",
+     "valor": "Sata III (6Gb/s)",
+     "pagina": 38,
+     "texto": "INTERFACE: Sata III (6Gb/s)"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CAPACIDADE",
+     "valor": "480 GB ou superior",
+     "pagina": 38,
+     "texto": "CAPACIDADE: 480 GB ou superior"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TAXA DE GRAVAÇÃO",
+     "valor": "435 MB/s ou superior",
+     "pagina": 38,
+     "texto": "TAXA DE GRAVAÇÃO: 435 MB/s ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TAXA DE LEITURA",
+     "valor": "525 MB/s ou superior",
+     "pagina": 38,
+     "texto": "TAXA DE LEITURA: 525 MB/s ou superior"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "No mínimo 12 meses",
+     "pagina": 38,
+     "texto": "GARANTIA: No mínimo 12 meses"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TBW",
+     "valor": "No mínimo 100 TBW",
+     "pagina": 38,
+     "texto": "TBW: No mínimo 100 TBW"
+    }
+   ]
+  },
+  {
+   "romano": "XXII",
+   "titulo": "31. Anexo XXII - Webcam Full HD 1080P",
+   "nome": "Webcam Full HD 1080P",
+   "pagina": 39,
+   "objeto": "WEBCAM",
+   "quantidade": 30,
+   "linhas": [
+    {
+     "codigo": "2.1.1",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CONECTIVIDADE",
+     "valor": "USB",
+     "pagina": 39,
+     "texto": "CONECTIVIDADE: USB"
+    },
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "RESOLUÇÃO",
+     "valor": "Full HD 1920x1080p ou superior",
+     "pagina": 39,
+     "texto": "RESOLUÇÃO: Full HD 1920x1080p ou superior"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "MEGAPIXEL",
+     "valor": "3MP ou superior",
+     "pagina": 39,
+     "texto": "MEGAPIXEL: 3MP ou superior"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TAXA DE QUADROS",
+     "valor": "30fps ou superior",
+     "pagina": 39,
+     "texto": "TAXA DE QUADROS: 30fps ou superior"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TIPO DE LENTE",
+     "valor": "Vidro",
+     "pagina": 39,
+     "texto": "TIPO DE LENTE: Vidro"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PRIVACIDADE",
+     "valor": "Com tampa de privacidade física",
+     "pagina": 39,
+     "texto": "PRIVACIDADE: Com tampa de privacidade física"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CLIPE",
+     "valor": "Universal compatível com notebook e monitor",
+     "pagina": 39,
+     "texto": "CLIPE: Universal compatível com notebook e monitor"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPRIMENTO DO CABO",
+     "valor": "No mínimo 1,5m",
+     "pagina": 39,
+     "texto": "COMPRIMENTO DO CABO: No mínimo 1,5m"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "SOFTWARE DE GERENCIAMENTO",
+     "valor": "Sim",
+     "pagina": 39,
+     "texto": "SOFTWARE DE GERENCIAMENTO: Sim"
+    },
+    {
+     "codigo": "2.1.10",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPATIBILIDADE",
+     "valor": "Windows 10 ou superior",
+     "pagina": 39,
+     "texto": "COMPATIBILIDADE: Windows 10 ou superior"
+    },
+    {
+     "codigo": "2.1.13",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FOCO AUTOMÁTICO",
+     "valor": "Sim",
+     "pagina": 39,
+     "texto": "FOCO AUTOMÁTICO: Sim"
+    },
+    {
+     "codigo": "2.1.14",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "MICROFONE",
+     "valor": "No mínimo 2 microfones",
+     "pagina": 39,
+     "texto": "MICROFONE: No mínimo 2 microfones"
+    },
+    {
+     "codigo": "2.1.15",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "SUPORTE A FIXAÇÃO EM TRIPÉ",
+     "valor": "Sim",
+     "pagina": 39,
+     "texto": "SUPORTE A FIXAÇÃO EM TRIPÉ: Sim"
+    }
+   ]
+  },
+  {
+   "romano": "XXIII",
+   "titulo": "32. Anexo XXIII - Filtro de linha",
+   "nome": "Filtro de linha",
+   "pagina": 40,
+   "objeto": "FILTRO DE LINHA",
+   "quantidade": 5,
+   "linhas": [
+    {
+     "codigo": "2.1.2",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PADRÃO",
+     "valor": "NBR 14136",
+     "pagina": 40,
+     "texto": "PADRÃO: NBR 14136"
+    },
+    {
+     "codigo": "2.1.3",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CORRENTE MÁXIMA",
+     "valor": "10 A",
+     "pagina": 40,
+     "texto": "CORRENTE MÁXIMA: 10 A"
+    },
+    {
+     "codigo": "2.1.4",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "TENSÃO NOMINAL",
+     "valor": "Bivolt (127V / 220V)",
+     "pagina": 40,
+     "texto": "TENSÃO NOMINAL: Bivolt (127V / 220V)"
+    },
+    {
+     "codigo": "2.1.5",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "COMPRIMENTO DO CABO",
+     "valor": "3 metros",
+     "pagina": 40,
+     "texto": "COMPRIMENTO DO CABO: 3 metros"
+    },
+    {
+     "codigo": "2.1.6",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FREQUÊNCIA",
+     "valor": "50/60Hz",
+     "pagina": 40,
+     "texto": "FREQUÊNCIA: 50/60Hz"
+    },
+    {
+     "codigo": "2.1.7",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PLUGUE",
+     "valor": "2P+T certificado",
+     "pagina": 40,
+     "texto": "PLUGUE: 2P+T certificado"
+    },
+    {
+     "codigo": "2.1.8",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CHAVE LIGA/DESLIGA",
+     "valor": "Sim",
+     "pagina": 40,
+     "texto": "CHAVE LIGA/DESLIGA: Sim"
+    },
+    {
+     "codigo": "2.1.9",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "INDICADOR LUMINOSO",
+     "valor": "Sim",
+     "pagina": 40,
+     "texto": "INDICADOR LUMINOSO: Sim"
+    },
+    {
+     "codigo": "2.1.10",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PROTEÇÃO CONTRA SOBRECARGA",
+     "valor": "Sim",
+     "pagina": 40,
+     "texto": "PROTEÇÃO CONTRA SOBRECARGA: Sim"
+    },
+    {
+     "codigo": "2.1.11",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "PROTEÇÃO CONTRA CURTO-CIRCUITO",
+     "valor": "Sim",
+     "pagina": 40,
+     "texto": "PROTEÇÃO CONTRA CURTO-CIRCUITO: Sim"
+    },
+    {
+     "codigo": "2.1.12",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "FUSÍVEL DE PROTEÇÃO",
+     "valor": "Sim, substituível",
+     "pagina": 40,
+     "texto": "FUSÍVEL DE PROTEÇÃO: Sim, substituível"
+    },
+    {
+     "codigo": "2.1.13",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "CERTIFICAÇÃO",
+     "valor": "INMETRO ou equivalente",
+     "pagina": 40,
+     "texto": "CERTIFICAÇÃO: INMETRO ou equivalente"
+    },
+    {
+     "codigo": "2.1.14",
+     "secao": "ESPECIFICAÇÕES",
+     "rotulo": "GARANTIA",
+     "valor": "12 meses",
+     "pagina": 40,
+     "texto": "GARANTIA: 12 meses"
+    }
+   ]
+  }
+ ],
+ "partes": [
+  {
+   "titulo": "ANEXO I",
+   "nome": "Adaptador HDMI para VGA",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 18,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO II",
+   "nome": "Adaptador Ethernet RJ-45 USB",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 19,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO III",
+   "nome": "Adaptador Wireless USB",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 20,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO IV",
+   "nome": "Bateria CR 2032",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 21,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO V",
+   "nome": "Cabo HDMI 2 Metros",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 22,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO VI",
+   "nome": "Cabo HDMI 10 Metros",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 23,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO VII",
+   "nome": "Caixa de cabos de rede Cat6",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 24,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO VIII",
+   "nome": "Conector keystone RJ45 Cat6",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 25,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO IX",
+   "nome": "Conector RJ45 Cat6 blindado",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 26,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO X",
+   "nome": "Fonte de alimentação ATX",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 27,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XI",
+   "nome": "Limpa contato spray",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 28,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XII",
+   "nome": "Memória RAM DDR4-2666 8 GB",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 29,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XIII",
+   "nome": "Mouse com fio",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 30,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XV",
+   "nome": "NVME 500GB",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 31,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XV",
+   "nome": "Pilha alcalina AAA",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 32,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XVI",
+   "nome": "Pilha alcalina AA",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 33,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XVIII",
+   "nome": "Placa de rede wireless",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 34,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XIX",
+   "nome": "Processador",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 35,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XIX",
+   "nome": "Placa mãe",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 36,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XX",
+   "nome": "Teclado com fio",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 37,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XXI",
+   "nome": "SSD 480GB",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 38,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XXII",
+   "nome": "Webcam Full HD 1080P",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 39,
+   "gera_requisitos": true
+  },
+  {
+   "titulo": "ANEXO XXIII",
+   "nome": "Filtro de linha",
+   "tipo": "especificacao_tecnica",
+   "pagina_inicio": 40,
+   "gera_requisitos": true
+  }
+ ]
+}

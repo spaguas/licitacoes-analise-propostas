@@ -1,16 +1,21 @@
 // Etapas do processamento. Cada função recebe uma tarefa do orquestrador.
 //  analisar_documento     E0/E1/E2: lê o PDF no pdf-worker, grava partes, itens, conflitos e o esqueleto
-//  e3_lote                E3: tipifica um lote de linhas do esqueleto (ia-media)
-//  e3b_capitulo           E3: requisitos gerais/habilitação em texto corrido (ia-leve: só documento público)
+//  e3_lote                E3: tipifica um lote de linhas do esqueleto (básico: ia-leve; senão divide ia-forte|ia-media)
+//  e3b_capitulo           E3: requisitos gerais (ia-forte|ia-media) e habilitação (básica: ia-leve) em texto corrido
 //  analisar_proposta      E4: extrai a proposta (ia-media; nuvem só com texto mascarado)
 //  analisar_item_proposta E5 + E6: de-para e avaliação de um item de uma proposta
 import { cosseno, localizarTrecho, normalizar, vetorNgramas } from '../nucleo/texto.js';
 import { mascarar } from '../nucleo/lgpd.js';
-import { avaliar, combinarPareceres, STATUS } from '../nucleo/regras.js';
+import { avaliar, combinarPareceres, rotulosDosCamposDaProposta, STATUS } from '../nucleo/regras.js';
 import { normalizarNumeroItem } from '../nucleo/normalizacao.js';
 import { aplicaAoItem } from '../nucleo/aplicabilidade.js';
+import { combinarDocumentos, grupoDoItem, mesclarCampos, principalDe } from '../nucleo/grupos.js';
 import { detectarJulgamento } from '../nucleo/julgamento.js';
-import { carregarPrompt, validarE3, validarE3b, validarE4, validarE5, validarE6 } from '../ia/validacoes.js';
+import { conflitosDosAnexos, ligarAnexosAosItens } from '../nucleo/anexos.js';
+import { detectarAgrupamentos, nomeGrupo } from '../nucleo/agrupamentos.js';
+import { linhasBasicas } from '../nucleo/dificuldade.js';
+import { carregarPrompt, separarE3, validarE3, validarE3b, validarE3Tolerante, validarE4, validarE5, validarE6, validarPesquisaWeb } from '../ia/validacoes.js';
+import { lerJson } from '../ia/roteador.js';
 
 const PROMPTS = {
   e3: carregarPrompt('e3_tipificar_linhas'),
@@ -19,6 +24,7 @@ const PROMPTS = {
   e5: carregarPrompt('e5_pares'),
   e6: carregarPrompt('e6_texto_livre'),
   e6b: carregarPrompt('e6b_habilitacao'),
+  pw: carregarPrompt('pesquisa_web'),
 };
 const msgs = (prompt, dados) => [
   { role: 'system', content: prompt.texto },
@@ -39,13 +45,18 @@ function fatiarTexto(texto, limite) {
   return partes;
 }
 
-export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerArquivo }) {
+export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerArquivo, pesquisaWeb = null }) {
   // ------------------------------------------------------------------ E0/E1/E2
+  // Documento excluído (ou trocado) enquanto a tarefa rodava: ela termina sem gravar nada.
+  const documentoExiste = async (id) => Boolean(id && await repo.obter('documentos', id));
+
   async function analisar_documento(tarefa, { agendar, progresso }) {
     const doc = await repo.obter('documentos', tarefa.payload.documento_id);
+    if (!doc) return;
     const pdf = await lerArquivo(doc.caminho);
     await progresso(5, 'Lendo o PDF (texto, tabelas, anexos e marcadores de lista)');
     const a = await pdfWorker.analisarEdital(pdf);
+    if (!(await documentoExiste(doc.id))) return;
     await progresso(70, `PDF lido: ${a.conversao.paginas.length} páginas. Gravando anexos, itens e conflitos`);
     const analise = {
       metadados: a.metadados,
@@ -53,6 +64,7 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
       tabelas_itens: a.tabelas_itens,
       capitulos: a.capitulos,
       esqueleto: a.esqueleto,
+      anexos_especificacao: a.anexos_especificacao || [],
       paginas: a.conversao.paginas.map((p) => ({ pagina: p.pagina, texto: p.texto })),
       paginas_sem_texto: a.conversao.paginas_sem_texto,
     };
@@ -67,6 +79,7 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
       const pregao = await repo.obter('pregoes', doc.pregao_id);
       const m = a.metadados;
       await repo.atualizar('pregoes', pregao.id, {
+        modalidade: pregao.modalidade || m.modalidade || null, forma: pregao.forma || m.forma || null,
         numero: pregao.numero || m.numero, processo: pregao.processo || m.processo, uasg: pregao.uasg || m.uasg,
         orgao: pregao.orgao || m.orgao, criterio: pregao.criterio || m.criterio_julgamento,
         valor_total: pregao.valor_total ?? m.valor_total, validade_minima_dias: pregao.validade_minima_dias ?? m.validade_minima_proposta_dias,
@@ -82,18 +95,35 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     const docs = await repo.buscar('documentos', { pregao_id: doc.pregao_id });
     const temTr = docs.some((d) => d.papel === 'tr');
     const fonteDosItens = doc.papel === 'tr' || (doc.papel === 'edital' && !temTr);
-    if (fonteDosItens && !a.esqueleto.sem_marcadores) {
-      await repo.remover('linhas_esqueleto', { pregao_id: doc.pregao_id });
+    // Anexos de especificação técnica (um por objeto: "Anexo X - Fonte de alimentação ATX"): cada anexo ligado a um
+    // item vira um bloco de linhas daquele item, igual aos blocos do esqueleto, e segue para a IA (E3).
+    const blocosAnexos = (fonteDosItens || doc.papel === 'anexo') ? await blocosDosAnexos(doc.pregao_id, analise.anexos_especificacao) : {};
+    const blocosEsqueleto = fonteDosItens && !a.esqueleto.sem_marcadores ? a.esqueleto.blocos : {};
+    const blocos = { ...blocosEsqueleto };
+    for (const [chave, bloco] of Object.entries(blocosAnexos)) {
+      blocos[chave] = blocos[chave] ? { ...blocos[chave], linhas: [...blocos[chave].linhas, ...bloco.linhas] } : bloco;
+    }
+    if (Object.keys(blocos).length) {
+      if (fonteDosItens && !a.esqueleto.sem_marcadores) {
+        await repo.remover('linhas_esqueleto', { pregao_id: doc.pregao_id });
+      } else {
+        // Só as linhas de anexo que este documento vai regravar (as do esqueleto de outro documento ficam).
+        const codigosNovos = new Set(Object.values(blocosAnexos).flatMap((b) => b.linhas.map((l) => l.id)));
+        const prefixos = Object.values(blocosAnexos).map((b) => b.prefixo);
+        for (const l of await repo.buscar('linhas_esqueleto', { pregao_id: doc.pregao_id })) {
+          if (codigosNovos.has(l.codigo) || prefixos.some((pf) => l.codigo.startsWith(pf))) await repo.remover('linhas_esqueleto', { id: l.id });
+        }
+      }
       // Lote de cada item: do bloco do TR ("Lote 1 › Item 2") ou, se não houver, da tabela de itens.
       const loteDaTabela = Object.fromEntries((await repo.buscar('itens', { pregao_id: doc.pregao_id })).map((i) => [i.numero, i.lote ? String(i.lote) : null]));
-      for (const [chaveBloco, bloco] of Object.entries(a.esqueleto.blocos)) {
+      for (const [chaveBloco, bloco] of Object.entries(blocos)) {
         const loteBloco = bloco.lote ?? (bloco.item ? loteDaTabela[bloco.item] ?? null : null);
         for (const l of bloco.linhas) {
           await repo.inserir('linhas_esqueleto', { pregao_id: doc.pregao_id, codigo: l.id, item_numero: bloco.item, lote: loteBloco, secao: l.secao, nivel: l.nivel, texto: l.texto, pagina: l.pagina, pai: l.pai || null, so_agrupa: l.so_agrupa });
         }
         const validas = bloco.linhas.filter((l) => !l.so_agrupa).map((l) => l.id);
         const partes = fatiar(validas, config.e3LinhasPorLote); // pedaços de até N linhas por chamada de IA
-        const nomeBloco = bloco.item ? `Item ${bloco.item} · ${bloco.descricao}` : bloco.lote ? `Lote ${bloco.lote} · requisitos comuns` : 'gerais';
+        const nomeBloco = bloco.item ? `Item ${bloco.item} · ${bloco.descricao}` : bloco.lote ? `${nomeGrupo(bloco.lote)} · requisitos comuns` : 'gerais';
         for (const [i, parte] of partes.entries()) {
           const titulo = `Requisitos · ${nomeBloco} · parte ${i + 1} de ${partes.length}`;
           await agendar(doc.pregao_id, 'e3_lote', `${doc.id}:${chaveBloco}:${i}`, { documento_id: doc.id, item_numero: bloco.item, lote: loteBloco, descricao: bloco.descricao, codigos: parte, titulo });
@@ -104,7 +134,8 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     const capitulos = a.capitulos || [];
     for (const cap of capitulos) {
       const titulo = normalizar(cap.titulo);
-      const ehEspecificacao = fonteDosItens && a.esqueleto.sem_marcadores && /ESPECIFICA|DESCRICAO DA SOLUCAO/.test(titulo);
+      // Com anexos de especificação por item, as exigências dos itens já vêm deles (sem duplicar pela IA de capítulo).
+      const ehEspecificacao = fonteDosItens && a.esqueleto.sem_marcadores && !Object.keys(blocosAnexos).length && /ESPECIFICA|DESCRICAO DA SOLUCAO/.test(titulo);
       const ehGeral = config.capitulosGerais.some((p) => titulo.includes(normalizar(p)));
       const ehHabilitacao = doc.papel !== 'edital' && config.capitulosHabilitacao.some((p) => titulo.includes(normalizar(p)));
       if (ehEspecificacao || ehGeral) await agendar(doc.pregao_id, 'e3b_capitulo', `${doc.id}:${cap.titulo}:TECNICO`, { documento_id: doc.id, titulo: cap.titulo, categoria: 'TECNICO', rotulo: `Requisitos gerais · ${cap.titulo}` });
@@ -112,10 +143,40 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     }
   }
 
+  // Itens para ligar aos anexos: a tabela oficial (traz a coluna ANEXO) ou, sem ela, os itens já gravados.
+  async function itensParaAnexos(pregaoId) {
+    const docs = (await repo.buscar('documentos', { pregao_id: pregaoId })).filter((d) => d.analise && d.publico);
+    const oficial = docs.find((d) => d.papel === 'tr' && d.analise.tabelas_itens?.length) || docs.find((d) => d.analise.tabelas_itens?.length);
+    if (oficial) return oficial.analise.tabelas_itens[0].itens.map((i) => ({ numero: i.item, descricao: i.descricao, quantidade: i.quantidade, anexo: i.anexo || null }));
+    return (await repo.buscar('itens', { pregao_id: pregaoId })).map((i) => ({ numero: i.numero, descricao: i.descricao, quantidade: i.quantidade, anexo: null }));
+  }
+
+  // Um bloco de linhas por anexo ligado a item: "item_10" com "POTÊNCIA: No mínimo 800W", "GARANTIA: No mínimo 12 meses"...
+  // Código da linha: item_10-AX-L002 (item, anexo, linha), para o requisito mostrar de onde veio.
+  async function blocosDosAnexos(pregaoId, anexos) {
+    if (!anexos?.length) return {};
+    const { ligacoes } = ligarAnexosAosItens(anexos, await itensParaAnexos(pregaoId));
+    const blocos = {};
+    for (const { anexo, item } of ligacoes) {
+      const prefixo = `item_${item.numero}-A${anexo.romano}-`;
+      blocos[`item_${item.numero}`] = {
+        item: item.numero, lote: null, descricao: item.descricao, prefixo,
+        linhas: anexo.linhas.filter((l) => String(l.texto || '').trim()).map((l, k) => ({
+          id: `${prefixo}L${String(k + 1).padStart(3, '0')}`, secao: `Anexo ${anexo.romano} · ${l.secao || 'Especificações'}`,
+          nivel: 1, texto: l.texto, pagina: l.pagina, so_agrupa: false,
+        })),
+      };
+    }
+    return blocos;
+  }
+
   // Critério de julgamento (por item ou por lote), procurado no edital e no TR inteiros, com o trecho de prova.
   async function atualizarJulgamento(pregaoId) {
     const docs = (await repo.buscar('documentos', { pregao_id: pregaoId })).filter((d) => d.analise?.paginas);
-    const r = detectarJulgamento(docs.map((d) => ({ papel: d.papel, nome_arquivo: d.nome_arquivo, paginas: d.analise.paginas })));
+    const paraLer = docs.map((d) => ({ papel: d.papel, nome_arquivo: d.nome_arquivo, paginas: d.analise.paginas }));
+    const r = detectarJulgamento(paraLer);
+    // Itens que precisam ser ofertados juntos (ex.: processador + placa-mãe), mesmo com o resto julgado por item.
+    r.agrupamentos = detectarAgrupamentos(paraLer, (await repo.buscar('itens', { pregao_id: pregaoId })).map((i) => i.numero));
     await repo.atualizar('pregoes', pregaoId, { julgamento_fonte: r });
     if (r.conflito) {
       const nome = (m) => (m === 'lote' ? 'por lote' : 'por item');
@@ -137,6 +198,16 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
         fonte: { documento: oficial.nome_arquivo, pagina: tabelaOficial.pagina },
       });
     }
+    // Agrupamentos do texto ("agrupamento constituído pelos itens 18 e 19"): itens sem lote na tabela recebem o lote G1, G2...
+    // Assim a proposta que disputar o lote precisa ofertar todos os itens dele; os outros itens seguem isolados.
+    const agrupamentos = detectarAgrupamentos(docs.map((d) => ({ papel: d.papel, nome_arquivo: d.nome_arquivo, paginas: d.analise.paginas })), tabelaOficial.itens.map((i) => i.item));
+    for (const g of agrupamentos) {
+      for (const numero of g.itens) {
+        const it = tabelaOficial.itens.find((i) => i.item === numero);
+        if (it && !it.lote) await repo.upsert('itens', ['pregao_id', 'numero'], { pregao_id: pregaoId, numero, lote: g.lote });
+      }
+    }
+
     // Conflitos: o mesmo valor aparece diferente em outro documento/tabela. O sistema registra e não escolhe.
     await repo.remover('conflitos', { pregao_id: pregaoId });
     const referencia = Object.fromEntries(tabelaOficial.itens.map((i) => [i.item, i]));
@@ -162,36 +233,67 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
         { valor: Math.round(somaOficial * 100) / 100, fonte: `${oficial.nome_arquivo} (soma da tabela de itens)` },
         { valor: totalEdital, fonte: `${edital.nome_arquivo} (capa do edital)` }] });
     }
+    // Anexos de especificação: número do anexo diferente da tabela, anexo sem item, item sem anexo.
+    const itensAnx = await itensParaAnexos(pregaoId);
+    for (const d of docs.filter((x) => x.analise.anexos_especificacao?.length)) {
+      for (const c of conflitosDosAnexos(ligarAnexosAosItens(d.analise.anexos_especificacao, itensAnx), d.nome_arquivo)) {
+        await repo.inserir('conflitos', { pregao_id: pregaoId, resolvido: false, ...c });
+      }
+    }
   }
 
   // ------------------------------------------------------------------ E3 (esqueleto)
   async function e3_lote(tarefa, { progresso }) {
     const { documento_id, item_numero, descricao, codigos, lote = null } = tarefa.payload;
+    if (!(await documentoExiste(documento_id))) return;
     const todas = await repo.buscar('linhas_esqueleto', { pregao_id: tarefa.pregao_id });
     const porCodigo = Object.fromEntries(todas.map((l) => [l.codigo, l]));
-    const linhas = codigos.map((c) => porCodigo[c]).filter(Boolean)
+    const linhas = codigos.map((c) => porCodigo[c]).filter((l) => l && String(l.texto || '').trim()) // linha vazia não é exigência
       .map((l) => ({ id: l.codigo, secao: l.secao, texto: l.texto, ...(l.pai ? { pai: porCodigo[l.pai]?.texto } : {}) }));
     await progresso(10, `IA transformando ${linhas.length} linhas do TR em requisitos`);
-    const r = await roteador.executar({
-      tarefa: 'e3_requisitos', pregaoId: tarefa.pregao_id, rota: config.rotas.e3_requisitos, dados: 'publico',
-      montar: async () => ({ mensagens: msgs(PROMPTS.e3, { item: item_numero ?? 'requisitos gerais', descricao, linhas }), mascarado: false }),
-      validar: (json) => validarE3(json, linhas),
-    });
-    await progresso(90, `Gravando ${r.json.requisitos.length} requisitos (${r.alias})`);
+    // A IA tipifica as linhas. Requisito com erro é descartado (não derruba o lote); linha que ficar sem requisito
+    // válido, ou o lote inteiro se nenhuma IA concluir, vira um requisito descritivo copiado da própria linha,
+    // marcado para revisão na Etapa 02. Assim nenhuma exigência do TR some por falha da IA.
+    // Lote básico (linhas curtas e diretas) começa no Gemini gratuito; o resto é dividido entre ia-forte e ia-media.
+    const basico = linhasBasicas(linhas, { maxLinha: config.basicaMaxCaracteresLinha, maxLote: config.basicaMaxCaracteresLote });
+    let r = null; let falhaIA = null;
+    try {
+      r = await roteador.executar({
+        tarefa: basico ? 'e3_requisitos_basico' : 'e3_requisitos', pregaoId: tarefa.pregao_id, rota: basico ? config.rotas.basica : config.rotas.e3_requisitos, dados: 'publico',
+        montar: async () => ({ mensagens: msgs(PROMPTS.e3, { item: item_numero ?? 'requisitos gerais', descricao, linhas }), mascarado: false }),
+        validar: (json) => validarE3Tolerante(json, linhas),
+      });
+    } catch (erro) {
+      falhaIA = erro;
+    }
+    if (!(await documentoExiste(documento_id))) return;
+    const { validos, semRequisito } = r ? separarE3(r.json, linhas) : { validos: [], semRequisito: linhas.map((l) => l.id) };
+    const copiados = semRequisito.map((id) => requisitoDaLinha(porCodigo[id]));
+    await progresso(90, `Gravando ${validos.length + copiados.length} requisitos${r ? ` (${r.alias})` : ''}${copiados.length ? `, ${copiados.length} copiado(s) da linha para revisão` : ''}`);
     for (const c of codigos) await repo.remover('requisitos', { pregao_id: tarefa.pregao_id, linha_codigo: c });
     const contador = {};
-    for (const q of r.json.requisitos) {
+    for (const q of [...validos, ...copiados]) {
       const l = porCodigo[q.linha_id];
       contador[q.linha_id] = (contador[q.linha_id] || 0) + 1;
       await repo.inserir('requisitos', {
         pregao_id: tarefa.pregao_id, item_numero: item_numero ?? null, lote: lote ?? null, codigo: `${q.linha_id}-${contador[q.linha_id]}`, linha_codigo: q.linha_id,
         categoria: 'TECNICO', secao: l.secao, atributo: q.atributo, tipo: q.tipo, operador: q.operador ?? null, valor: q.valor ?? null,
         valor_min: q.valor_min ?? null, valor_max: q.valor_max ?? null, unidade: q.unidade ?? null, opcoes: q.opcoes ?? null,
-        condicao: q.condicao ?? null, obrigatorio: q.obrigatorio !== false, conflito: null,
+        condicao: q.condicao ?? null, obrigatorio: q.obrigatorio !== false,
+        conflito: q.copiado ? (falhaIA ? `Nenhuma IA conseguiu tipificar esta linha (${String(falhaIA.message).slice(0, 120)}). Requisito copiado da linha: confira.` : 'A IA não tipificou esta linha. Requisito copiado da linha: confira.') : null,
         origem: { documento_id, pagina: l.pagina, trecho: q.trecho, linha: l.codigo, fonte: 'pagina' },
-        status_validacao: 'pendente', extraido_por: `${r.alias} · ${PROMPTS.e3.versao}`,
+        // Pré-validado: o que a IA tipificou já entra validado (o pregoeiro pode rejeitar ou editar na Etapa 02).
+        // Só a linha copiada sem IA fica pendente, porque precisa de conferência humana.
+        status_validacao: q.copiado ? 'pendente' : 'validado', extraido_por: q.copiado ? 'cópia da linha (sem IA)' : `${r.alias} · ${PROMPTS.e3.versao}`,
       });
     }
+  }
+
+  // Requisito descritivo feito da própria linha do TR ("POTÊNCIA: No mínimo 800W"): o texto inteiro é o trecho literal.
+  function requisitoDaLinha(linha) {
+    const rotulo = String(linha.texto).includes(':') ? String(linha.texto).split(':')[0] : String(linha.texto).split(/\s+/).slice(0, 4).join(' ');
+    const atributo = normalizar(rotulo).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'exigencia';
+    return { linha_id: linha.codigo, atributo, tipo: 'texto_livre', trecho: linha.texto, obrigatorio: true, copiado: true };
   }
 
   // ------------------------------------------------------------------ E3 (texto corrido)
@@ -199,6 +301,7 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     const { documento_id, titulo, categoria } = tarefa.payload;
     const loteDaTabela = Object.fromEntries((await repo.buscar('itens', { pregao_id: tarefa.pregao_id })).map((x) => [x.numero, x.lote ? String(x.lote) : null]));
     const doc = await repo.obter('documentos', documento_id);
+    if (!doc?.analise) return;
     const cap = doc.analise.capitulos.find((c) => c.titulo === titulo);
     const linhaCodigo = `cap:${slug(titulo)}:${categoria}`;
     await repo.remover('requisitos', { pregao_id: tarefa.pregao_id, linha_codigo: linhaCodigo });
@@ -207,10 +310,12 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     for (const [k, parte] of partes.entries()) {
       await progresso(10 + (80 * k) / partes.length, `IA lendo a parte ${k + 1} de ${partes.length} do capítulo`);
       const r = await roteador.executar({
-        tarefa: `e3b_${categoria.toLowerCase()}`, pregaoId: tarefa.pregao_id, rota: config.rotas.e2_gerais, dados: 'publico',
+        // Habilitação (lista padronizada de documentos) é tarefa básica; requisitos gerais técnicos vão para as pagas.
+        tarefa: `e3b_${categoria.toLowerCase()}`, pregaoId: tarefa.pregao_id, rota: categoria === 'HABILITACAO' ? config.rotas.e3b_habilitacao : config.rotas.e3b_texto_corrido, dados: 'publico',
         montar: async () => ({ mensagens: msgs(PROMPTS.e3b, { categoria, titulo, texto: parte }), mascarado: false }),
         validar: (json) => validarE3b(json, parte),
       });
+      if (!(await documentoExiste(documento_id))) return;
       for (const q of r.json.requisitos) {
         n += 1;
         const pag = localizarTrecho(q.trecho, doc.analise.paginas.map((p) => ({ ...p, tipo: 'pagina' })));
@@ -220,7 +325,7 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
           valor_min: q.valor_min ?? null, valor_max: q.valor_max ?? null, unidade: q.unidade ?? null, opcoes: q.opcoes ?? null, condicao: null,
           obrigatorio: q.obrigatorio !== false, conflito: q.conflito ?? null,
           origem: { documento_id, pagina: pag?.pagina ?? cap.pagina, trecho: q.trecho, capitulo: titulo, fonte: 'pagina' },
-          status_validacao: q.conflito ? 'conflito' : 'pendente', extraido_por: `${r.alias} · ${PROMPTS.e3b.versao}`,
+          status_validacao: q.conflito ? 'conflito' : 'validado', extraido_por: `${r.alias} · ${PROMPTS.e3b.versao}`, // pré-validado; conflito fica para revisão
         });
       }
     }
@@ -307,21 +412,29 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
   // ------------------------------------------------------------------ E5 + E6
   async function analisar_item_proposta(tarefa, { progresso }) {
     await progresso(5, 'Carregando requisitos validados e especificações ofertadas');
-    const ip = await repo.obter('itens_proposta', tarefa.payload.item_proposta_id);
-    const todos = await repo.buscar('requisitos', { pregao_id: ip.pregao_id, status_validacao: 'validado', categoria: 'TECNICO' });
-    const itensDoPregao = await repo.buscar('itens', { pregao_id: ip.pregao_id });
+    const ipBase = await repo.obter('itens_proposta', tarefa.payload.item_proposta_id);
+    const todos = await repo.buscar('requisitos', { pregao_id: ipBase.pregao_id, status_validacao: 'validado', categoria: 'TECNICO' });
+    const itensDoPregao = await repo.buscar('itens', { pregao_id: ipBase.pregao_id });
+    // Documentos da mesma empresa (proposta + prospecto/catálogo): o item é analisado com tudo o que ela enviou.
+    // Campos comerciais vêm de quem os tiver; as especificações de todos os documentos se somam.
+    const propostasDoPregao = await repo.buscar('propostas', { pregao_id: ipBase.pregao_id });
+    const grupo = grupoDoItem(ipBase, propostasDoPregao, await repo.buscar('itens_proposta', { pregao_id: ipBase.pregao_id }), itensDoPregao);
+    const ip = { ...mesclarCampos(grupo), id: ipBase.id, proposta_id: ipBase.proposta_id };
+    const nomeDoc = Object.fromEntries((await repo.buscar('documentos', { pregao_id: ipBase.pregao_id })).map((d) => [d.id, d.nome_arquivo]));
+    const arquivoDaSpec = (spec) => nomeDoc[spec?.origem?.documento_id] || null;
     const pregao = await repo.obter('pregoes', ip.pregao_id);
     const opcoesRegra = { ausenciaReprova: pregao?.ausencia_reprova ?? config.ausenciaReprova };
     const numeroDoItem = normalizarNumeroItem(ip.item_numero, itensDoPregao);
     const loteDoItem = Object.fromEntries(itensDoPregao.map((x) => [x.numero, x.lote ? String(x.lote) : x.numero]));
     const reqs = todos.filter((r) => aplicaAoItem(r, numeroDoItem, loteDoItem));
-    const specs = await repo.buscar('especificacoes', { item_proposta_id: ip.id });
+    const specs = (await Promise.all(grupo.map((x) => repo.buscar('especificacoes', { item_proposta_id: x.id })))).flat();
     const existentes = Object.fromEntries((await repo.buscar('depara', { item_proposta_id: ip.id })).map((d) => [d.requisito_id, d]));
 
     // E5: de-para em dois níveis (seção, depois atributo)
     await progresso(15, `De-para: ligando ${reqs.length} requisitos às ${specs.length} especificações`);
     const pares = await deparaDoisNiveis(reqs, specs);
-    const duvidosos = pares.filter((p) => p.duvidoso && !existentes[p.req.id]?.validado_por);
+    // Campos da proposta não dependem do de-para (são conferidos nos dados extraídos): não gastam chamada de IA.
+    const duvidosos = pares.filter((p) => p.duvidoso && !existentes[p.req.id]?.validado_por && p.req.tipo !== 'campos_proposta' && !rotulosDosCamposDaProposta(p.req));
     if (duvidosos.length && specs.length) {
       await progresso(30, `IA conferindo ${duvidosos.length} pares de-para com pouca certeza`);
       try {
@@ -373,7 +486,7 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
       const montarE6 = async ({ nuvem }) => ({
         mascarado: nuvem,
         mensagens: msgs(PROMPTS.e6, {
-          item_ofertado: { marca: ip.marca, fabricante: ip.fabricante, modelo: ip.modelo },
+          item_ofertado: { marca: ip.marca, fabricante: ip.fabricante, modelo: ip.modelo, quantidade: ip.quantidade, valor_unitario: ip.valor_unitario },
           avaliacoes: paraIA.map((p) => ({
             requisito_id: p.req.id, secao: p.req.secao, requisito: p.req.origem.trecho,
             especificacao: p.spec ? (nuvem ? mascarar(p.spec.origem.trecho) : p.spec.origem.trecho) : null,
@@ -390,13 +503,48 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
         resultados.set(p.req.id, { ...c, aliases: [principal?.alias, segunda?.alias].filter(Boolean) });
       }
     }
+    // Mais de um documento com especificações: confere se eles dizem a mesma coisa.
+    // Cada documento é ligado sozinho aos requisitos (sem IA); se um atende e outro não, sai NÃO ATENDE com os dois trechos.
+    const documentosComSpecs = [...new Set(specs.map((x) => x.origem?.documento_id).filter(Boolean))];
+    if (documentosComSpecs.length > 1) {
+      await progresso(85, `Conferindo se os ${documentosComSpecs.length} documentos da empresa dizem a mesma coisa`);
+      const paresPorDoc = [];
+      for (const docId of documentosComSpecs) {
+        paresPorDoc.push({ docId, pares: await deparaDoisNiveis(reqs, specs.filter((x) => x.origem?.documento_id === docId)) });
+      }
+      for (const p of pares) {
+        const base = resultados.get(p.req.id);
+        if (!base || base.evidencia_campos !== undefined || existentes[p.req.id]?.validado_por) continue;
+        const candidatos = [];
+        for (const { docId, pares: doDoc } of paresPorDoc) {
+          const q = doDoc.find((x) => x.req.id === p.req.id);
+          if (!q?.spec || q.duvidoso || q.spec.id === p.spec?.id) continue;
+          let r;
+          try { r = avaliar(p.req, q.spec, ip, opcoesRegra); } catch { continue; }
+          if (!r.precisa_ia) candidatos.push({ r, spec: q.spec, documento: nomeDoc[docId] });
+        }
+        const c = combinarDocumentos(base, p.spec, arquivoDaSpec(p.spec), candidatos);
+        if (c.r !== base) { resultados.set(p.req.id, { ...c.r, aliases: base.aliases || [] }); p.spec = c.spec; }
+      }
+    }
+
     await progresso(90, `Gravando o checklist (${pares.length} linhas)`);
+    // Pesquisa na internet já feita para o mesmo modelo continua valendo quando a regra volta a dar VERIFICAR.
+    const anteriores = Object.fromEntries((await repo.buscar('avaliacoes', { item_proposta_id: ip.id })).map((a) => [a.requisito_id, a]));
+    const modeloAtual = ip.modelo || ip.marca || null;
     for (const p of pares) {
-      const r = resultados.get(p.req.id);
+      let r = resultados.get(p.req.id);
+      const pw = anteriores[p.req.id]?.pesquisa_web;
+      if (r.status === STATUS.VERIFICAR && pw?.conclusiva && (pw.modelo_consultado ?? null) === modeloAtual) {
+        r = { ...r, status: pw.status, justificativa: `Pesquisa na internet: ${pw.justificativa}`, metodo: 'pesquisa_web' };
+      }
       await repo.upsert('avaliacoes', ['requisito_id', 'item_proposta_id'], {
         pregao_id: ip.pregao_id, requisito_id: p.req.id, item_proposta_id: ip.id, status: r.status, justificativa: r.justificativa,
         metodo: r.metodo, aliases: r.aliases, concordancia_ias: r.concordancia_ias ?? null, revisao_status: 'pendente', faltante: Boolean(r.faltante),
-        evidencia: p.spec ? { pagina: p.spec.origem.pagina, trecho: p.spec.origem.trecho, especificacao: p.spec.codigo } : null,
+        // Campos da proposta: a evidência são os dados extraídos (marca, valor...), não um trecho de especificação.
+        evidencia: r.evidencia_campos !== undefined
+          ? (r.evidencia_campos ? { pagina: null, trecho: r.evidencia_campos, fonte: 'campos_proposta' } : null)
+          : p.spec ? { pagina: p.spec.origem.pagina, trecho: p.spec.origem.trecho, especificacao: p.spec.codigo, arquivo: arquivoDaSpec(p.spec) } : null,
       });
     }
   }
@@ -407,10 +555,17 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     const proposta = await repo.obter('propostas', tarefa.payload.proposta_id);
     const exigencias = (await repo.buscar('requisitos', { pregao_id: proposta.pregao_id, status_validacao: 'validado', categoria: 'HABILITACAO' }));
     if (!exigencias.length) return;
-    const [primeiroItem] = await repo.buscar('itens_proposta', { proposta_id: proposta.id });
+    // A empresa pode ter mandado mais de um PDF (proposta, prospecto, declarações): todos entram na busca.
+    const daEmpresa = (await repo.buscar('propostas', { pregao_id: proposta.pregao_id })).filter((p) => principalDe(p) === proposta.id || p.id === proposta.id);
+    // As avaliações de habilitação ficam presas a um item da empresa (de preferência da proposta principal).
+    daEmpresa.sort((a, b) => (a.id === proposta.id ? -1 : b.id === proposta.id ? 1 : 0));
+    const primeiroItem = (await Promise.all(daEmpresa.map((p) => repo.buscar('itens_proposta', { proposta_id: p.id })))).flat()[0];
     if (!primeiroItem) throw new Error('A proposta ainda não foi extraída (nenhum item encontrado).');
-    const doc = await repo.obter('documentos', proposta.documento_id);
-    const paginas = doc.analise?.paginas || [];
+    const paginas = [];
+    for (const p of daEmpresa) {
+      const doc = p.documento_id && await repo.obter('documentos', p.documento_id);
+      for (const pg of doc?.analise?.paginas || []) paginas.push({ ...pg, pagina: daEmpresa.length > 1 ? `${pg.pagina} de ${doc.nome_arquivo}` : pg.pagina });
+    }
     const pregao = await repo.obter('pregoes', proposta.pregao_id);
     const opcoesRegra = { ausenciaReprova: pregao?.ausencia_reprova ?? config.ausenciaReprova };
     const blocos = fatiarTexto(paginas.map((p) => `[página ${p.pagina}]\n${p.texto}`).join('\n\n'), LIMITE_PROPOSTA);
@@ -458,8 +613,9 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     const vReq = reqs.map((_, i) => v[secoesReq.length + secoesSpec.length + i]);
     const vSpec = specs.map((_, i) => v[secoesReq.length + secoesSpec.length + reqs.length + i]);
     const ngram = emb.tipo === 'ngramas';
-    const limiarSecao = ngram ? 0.3 : 0.6;
-    const limiar = ngram ? 0.15 : config.limiarDepara;
+    const nuvem = emb.tipo === 'embeddings_nuvem'; // text-embedding-3 (New API): escala de notas diferente do bge-m3
+    const limiarSecao = ngram ? 0.3 : nuvem ? (config.limiarSecaoNuvem ?? 0.45) : 0.6;
+    const limiar = ngram ? 0.15 : nuvem ? (config.limiarDeparaNuvem ?? 0.5) : config.limiarDepara;
 
     return reqs.map((req, i) => {
       const notas = secoesSpec.map((s) => ({ s, nota: cosseno(vSecReq[req.secao || ''] || vetorNgramas(''), vSecSpec[s]) }));
@@ -480,5 +636,61 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     });
   }
 
-  return { analisar_documento, e3_lote, e3b_capitulo, analisar_proposta, analisar_item_proposta, analisar_habilitacao, atualizarItensEConflitos, deparaDoisNiveis };
+  // ------------------------------------------------------------------ pesquisa na internet (sob demanda)
+  // Uma linha VERIFICAR EXTERNAMENTE: a IA pesquisa a ficha técnica do modelo declarado e diz se atende.
+  // Resultado conclusivo (ATENDE / NÃO ATENDE) só com fonte; a linha volta para revisão humana.
+  async function pesquisar_externo(tarefa, { progresso }) {
+    if (!pesquisaWeb) throw new Error('Pesquisa na internet desligada (PESQUISA_WEB_ATIVA=false ou NEWAPI_TOKEN vazio).');
+    const av = await repo.obter('avaliacoes', tarefa.payload.avaliacao_id);
+    if (!av) return; // a proposta foi excluída ou reanalisada
+    const [req, ip] = await Promise.all([repo.obter('requisitos', av.requisito_id), repo.obter('itens_proposta', av.item_proposta_id)]);
+    if (!req || !ip) return;
+    const item = (await repo.buscar('itens', { pregao_id: ip.pregao_id })).find((i) => i.numero === ip.item_numero);
+    const produto = {
+      marca: ip.marca || null, fabricante: ip.fabricante || null, modelo: ip.modelo || null,
+      trecho_da_proposta: av.evidencia?.trecho ? mascarar(av.evidencia.trecho) : null,
+    };
+    const base = { modelo_consultado: ip.modelo || ip.marca || null, status_anterior: av.status, justificativa_anterior: av.justificativa, pesquisado_em: new Date().toISOString() };
+    if (!produto.marca && !produto.modelo && !produto.trecho_da_proposta) {
+      await repo.atualizar('avaliacoes', av.id, { pesquisa_web: { ...base, aplicavel: false, conclusiva: false, status: STATUS.VERIFICAR, justificativa: 'A proposta não informa marca nem modelo para pesquisar.', fontes: [] } });
+      return;
+    }
+    const alias = config.pesquisaWeb?.alias || 'ia-forte';
+    await progresso(10, `Pesquisando ${[produto.marca, produto.modelo].filter(Boolean).join(' ') || 'o modelo'} na internet`);
+    const entrada = JSON.stringify({
+      requisito: { texto: req.origem?.trecho ?? null, atributo: req.atributo, tipo: req.tipo, operador: req.operador ?? null, valor: req.valor ?? null, unidade: req.unidade ?? null },
+      item_do_edital: item?.descricao ?? null, produto_ofertado: produto,
+    });
+    let json = null; let erros = ['sem resposta']; let r = null;
+    for (let tentativa = 1; tentativa <= 2 && erros.length; tentativa += 1) {
+      const pedido = tentativa === 1 ? entrada : `${entrada}\n\nSua resposta anterior não passou na validação: ${erros.join(' | ')}. Responda só com o JSON pedido.`;
+      try {
+        r = await pesquisaWeb(alias, { instrucoes: PROMPTS.pw.texto, entrada: pedido, timeoutMs: config.pesquisaWeb?.timeoutMs });
+      } catch (erro) {
+        await repo.inserir('execucoes_ia', { pregao_id: ip.pregao_id, tarefa: 'pesquisa_web', alias, modelo: null, tokens: null, latencia_ms: null, status: 'erro', erro: erro.message });
+        throw erro;
+      }
+      try {
+        json = lerJson(r.conteudo);
+        if (json && (!Array.isArray(json.fontes) || !json.fontes.length) && r.fontes.length) json.fontes = r.fontes; // fontes citadas pela própria ferramenta
+        erros = validarPesquisaWeb(json);
+      } catch (e) { erros = [e.message]; }
+      await repo.inserir('execucoes_ia', { pregao_id: ip.pregao_id, tarefa: 'pesquisa_web', alias, modelo: r.modelo, tokens: r.tokens, latencia_ms: r.latenciaMs, status: erros.length ? 'invalido' : 'ok', erro: erros.join(' | ') || null });
+    }
+    if (erros.length) throw new Error(`A pesquisa não trouxe uma resposta válida: ${erros.join(' | ')}`);
+    await progresso(90, 'Gravando o resultado da pesquisa');
+    const vistas = new Set();
+    const fontes = (json.fontes || []).filter((f) => /^https?:\/\//i.test(String(f?.url || '')) && !vistas.has(f.url) && vistas.add(f.url)).slice(0, 5)
+      .map((f) => ({ titulo: String(f.titulo || f.url).slice(0, 200), url: f.url }));
+    const conclusiva = json.aplicavel !== false && [STATUS.ATENDE, STATUS.NAO_ATENDE].includes(json.status) && fontes.length > 0;
+    const pesquisa = {
+      ...base, aplicavel: json.aplicavel !== false, conclusiva, status: json.status, valor_encontrado: json.valor_encontrado ?? null,
+      modelo_identificado: json.modelo_identificado ?? null, justificativa: json.justificativa.trim(), fontes, modelo_ia: r.modelo, pesquisou: r.pesquisou,
+    };
+    await repo.atualizar('avaliacoes', av.id, conclusiva
+      ? { pesquisa_web: pesquisa, status: json.status, justificativa: `Pesquisa na internet: ${pesquisa.justificativa}`, metodo: 'pesquisa_web', revisao_status: 'pendente' }
+      : { pesquisa_web: pesquisa });
+  }
+
+  return { analisar_documento, e3_lote, e3b_capitulo, analisar_proposta, analisar_item_proposta, analisar_habilitacao, pesquisar_externo, atualizarItensEConflitos, deparaDoisNiveis };
 }

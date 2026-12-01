@@ -5,8 +5,8 @@ import { Aviso, Botao, Icone, dataBr } from '../componentes/Comuns.jsx';
 import { QuadroEmail } from '../componentes/QuadroEmail.jsx';
 
 const PERFIS = [
-  ['licitante', 'Licitante — vê só os pregões que criar'],
-  ['admin', 'Administrador — vê tudo, IAs e usuários'],
+  ['licitante', 'Equipe: vê e trabalha em todas as licitações; só exclui as que criou'],
+  ['admin', 'Administrador: tudo, inclusive IAs, usuários e segurança'],
 ];
 
 function SenhaTemporaria({ dados, aoFechar }) {
@@ -73,13 +73,13 @@ export function Usuarios({ usuarioAtual, aoMudarPendencias = () => {} }) {
                   <li key={u.id}>
                     <span><strong>{u.nome}</strong> · {u.email}<small className="ajuda"> · pedido em {dataBr(u.criado_em)}</small></span>
                     <span className="acoes-usuario">
-                      <Botao pequeno icone="check" onClick={() => fazer(() => api.aprovarCadastro(u.id), `${u.nome} aprovado(a) como Licitante.`)}>Aprovar</Botao>
+                      <Botao pequeno icone="check" onClick={() => fazer(() => api.aprovarCadastro(u.id), `${u.nome} aprovado(a) como Equipe.`)}>Aprovar</Botao>
                       <Botao pequeno variante="perigo" icone="x" onClick={() => { if (window.confirm(`Recusar o cadastro de ${u.nome}?`)) fazer(() => api.recusarCadastro(u.id), 'Cadastro recusado.'); }}>Recusar</Botao>
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="ajuda">Aprovados entram como <strong>Licitante</strong>. Para tornar alguém administrador, mude o perfil na tabela abaixo.</p>
+              <p className="ajuda">Aprovados entram como <strong>Equipe</strong>. Para tornar alguém administrador, mude o perfil na tabela abaixo.</p>
             </>
           )}
           {pend.pedidos_senha.length > 0 && (
@@ -129,7 +129,7 @@ export function Usuarios({ usuarioAtual, aoMudarPendencias = () => {} }) {
                     <td>
                       <select className="seletor-perfil" value={u.perfil} disabled={euMesmo} aria-label={`Perfil de ${u.nome}`}
                         onChange={(e) => fazer(() => api.atualizarUsuario(u.id, { perfil: e.target.value }), 'Perfil atualizado.')}>
-                        <option value="licitante">Licitante</option>
+                        <option value="licitante">Equipe</option>
                         <option value="admin">Administrador</option>
                       </select>
                     </td>
@@ -153,10 +153,10 @@ export function Usuarios({ usuarioAtual, aoMudarPendencias = () => {} }) {
                         <button type="button" className="icone-botao botao-excluir-usuario" title={`Excluir ${u.nome} definitivamente`} aria-label={`Excluir ${u.nome}`}
                           onClick={() => {
                             const pregoes = u.pregoes_criados
-                              ? `\n\nOs ${u.pregoes_criados} pregão(ões) criados por ${u.nome} passam para você — nada se perde.`
+                              ? `\n\nAs ${u.pregoes_criados} licitação(ões) criadas por ${u.nome} passam para você, nada se perde.`
                               : '';
                             if (window.confirm(`Excluir ${u.nome} (${u.email}) definitivamente?\n\nEsta ação não pode ser desfeita.${pregoes}\n\nSe a pessoa só não deve mais entrar, prefira "Desativar".`)) {
-                              fazer(() => api.excluirUsuario(u.id), `${u.nome} foi excluído(a).${u.pregoes_criados ? ` ${u.pregoes_criados} pregão(ões) passaram para você.` : ''}`);
+                              fazer(() => api.excluirUsuario(u.id), `${u.nome} foi excluído(a).${u.pregoes_criados ? ` ${u.pregoes_criados} licitação(ões) passaram para você.` : ''}`);
                             }
                           }}>
                           <Icone nome="lixeira" titulo="Excluir" />

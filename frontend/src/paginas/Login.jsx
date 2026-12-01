@@ -1,5 +1,6 @@
 // Tela de acesso: entrar, criar conta (aguarda aprovação do administrador) e esqueci a senha.
 import { useState } from 'react';
+import { VERSAO } from '../versao.js';
 import { api } from '../api.js';
 import { Aviso, Botao, CampoSenha } from '../componentes/Comuns.jsx';
 
@@ -80,6 +81,7 @@ export function Login({ aoEntrar }) {
           )}
         </div>
       </form>
+      <p className="versao versao-login">Versão {VERSAO}</p>
       <div className="ondas ondas-login" aria-hidden="true" />
     </div>
   );

@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 
 // Colunas JSONB: o valor é sempre gravado como JSON (inclusive números e textos soltos).
-const COLUNAS_JSON = new Set(['valor', 'opcoes', 'origem', 'codigos_catalogo', 'valores', 'referencias_externas', 'json_bruto',
+const COLUNAS_JSON = new Set(['valor', 'pesquisa_web', 'detalhes', 'opcoes', 'origem', 'codigos_catalogo', 'valores', 'referencias_externas', 'json_bruto', 'itens_disputados',
   'alternativas', 'evidencia', 'aliases', 'dados', 'payload', 'analise', 'embedding', 'fonte', 'progresso', 'julgamento_fonte']);
 
 const agora = () => new Date().toISOString();

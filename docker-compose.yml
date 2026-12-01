@@ -1,14 +1,14 @@
 # Sistema de comparação de propostas — SP Águas
-# Tudo deste projeto fica aqui: banco, New API (com banco próprio), Ollama, leitor de PDF, API e telas.
+# Tudo deste projeto fica aqui: banco, New API (com banco próprio), leitor de PDF, API e telas (Ollama é opcional).
 #
 # Subir tudo:            docker compose up -d --build
 # Ver o que está de pé:  docker compose ps
-# Acompanhar download dos modelos (só na 1ª vez): docker compose logs -f ollama-modelos
 # Logs da aplicação:     docker compose logs -f api
 # Parar (mantém dados):  docker compose down
 #
 # Endereços no seu computador:
 #   Aplicação: http://localhost:8080      New API (painel das IAs): http://localhost:3000
+# Mapa completo das portas: powershell -ExecutionPolicy Bypass -File .\mapear-portas.ps1
 
 name: licitacoes-spaguas   # nome do projeto no Docker Desktop (agrupa tudo deste sistema)
 
@@ -50,15 +50,18 @@ services:
     environment:
       - TZ=America/Sao_Paulo
       - SQL_DSN=postgresql://newapi:${NEWAPI_DB_PASSWORD}@newapi-db:5432/newapi
-    ports: ["127.0.0.1:3000:3000"]
+    ports: ["127.0.0.1:${PORTA_NEWAPI:-3000}:3000"]   # só neste computador
     volumes: [newapi-data:/data]
     depends_on:
       newapi-db: { condition: service_healthy }
 
-  # ---------------------------------------------------------------- IA local (Qwen + bge-m3)
+  # ---------------------------------------------------------------- IA local (Qwen + bge-m3) · OPCIONAL
+  # Desligado por padrão: as IAs e a rede neural do de-para passam pelo New API.
+  # Para usar o Ollama de novo: docker compose --profile ollama up -d  (e EMBEDDINGS_VIA=ollama no .env)
   ollama:
     image: ollama/ollama:latest
     container_name: licit-ollama
+    profiles: ["ollama"]
     restart: unless-stopped
     environment:
       - OLLAMA_CONTEXT_LENGTH=8192          # contexto suficiente para trechos de edital e proposta
@@ -74,6 +77,7 @@ services:
   ollama-modelos:
     image: ollama/ollama:latest
     container_name: licit-ollama-modelos
+    profiles: ["ollama"]
     environment:
       - OLLAMA_HOST=http://ollama:11434
     entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_MODELO_LOCAL:-qwen3.5:4b} && ollama pull ${EMBEDDINGS_MODELO:-bge-m3} && echo 'Modelos prontos.'"]
@@ -104,18 +108,17 @@ services:
       - OLLAMA_URL=http://ollama:11434
       - UPLOAD_DIR=/data/uploads
     volumes: [uploads:/data/uploads]
-    ports: ["127.0.0.1:3001:3001"]
+    ports: ["127.0.0.1:${PORTA_API:-3001}:3001"]      # só neste computador (as telas falam com a API por dentro)
     depends_on:
       postgres: { condition: service_healthy }
       pdf-worker: { condition: service_started }
       new-api: { condition: service_started }
-      ollama: { condition: service_healthy }
 
   frontend:
     build: ./frontend
     container_name: licit-frontend
     restart: unless-stopped
-    ports: ["127.0.0.1:8080:80"]
+    ports: ["${ENDERECO_WEB:-127.0.0.1}:${PORTA_WEB:-8080}:80"]   # ENDERECO_WEB=0.0.0.0 abre para a rede (publicar-na-rede.ps1)
     depends_on: [api]
 
 volumes:

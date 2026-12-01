@@ -21,7 +21,7 @@ $hostSmtp  = Perguntar "Servidor SMTP" "smtp.office365.com"
 $porta     = Perguntar "Porta (587 = STARTTLS; 465 = TLS direto)" "587"
 $usuario   = Perguntar "Usuário (conta que envia)" "no-reply@spaguas.sp.gov.br"
 $seguro    = Read-Host "Senha dessa conta (não aparece na tela)" -AsSecureString
-$senha     = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($seguro))
+$senha     = ([System.Net.NetworkCredential]::new('', $seguro)).Password
 $remetente = Perguntar "Remetente (aparece como 'De:')" $usuario
 $avisos    = Perguntar "E-mail que recebe os avisos de cadastro" "renata.machado@apoiospaguas.sp.gov.br"
 $url       = Perguntar "Endereço do sistema usado nos links" "http://localhost:8080"

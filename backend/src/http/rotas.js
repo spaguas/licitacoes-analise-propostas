@@ -2,6 +2,8 @@
 // Upload: o corpo multipart é lido com a classe Request do próprio Node (formData()).
 import http from 'node:http';
 import { ErroUso } from '../servicos/aplicacao.js';
+import { INICIADO_EM, VERSAO } from '../versao.js';
+import { rodarComUsuario } from '../nucleo/contexto.js';
 import { detectarInjecao, inspecionarObjeto, ehVarredura } from '../nucleo/ameacas.js';
 import { NOMES_EVENTO } from '../servicos/seguranca.js';
 
@@ -30,6 +32,8 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
   rota('POST', '/api/esqueci-senha', 'publica', async ({ corpo, ip }) => app.esqueciSenha(corpo, ip));
   rota('POST', '/api/redefinir-senha', 'publica', async ({ corpo, ip }) => app.redefinirComLink(corpo, ip));
   rota('GET', '/api/eu', 'senha', async ({ usuario }) => usuario);
+  // Pública: o rodapé e o atualizar.ps1 usam para conferir se a atualização entrou.
+  rota('GET', '/api/versao', 'publica', async () => ({ versao: VERSAO, iniciado_em: INICIADO_EM }));
   rota('POST', '/api/eu/senha', 'senha', async ({ corpo, usuario }) => app.trocarMinhaSenha(usuario, corpo));
 
   // -------------------------------------------------------------- usuários (só administrador)
@@ -47,8 +51,13 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
   // -------------------------------------------------------------- pregões
   rota('GET', '/api/pregoes', 'logado', async ({ usuario }) => (await app.listarPregoes(usuario)).reverse());
   rota('POST', '/api/pregoes', 'logado', async ({ corpo, usuario }) => app.criarPregao(corpo, usuario));
-  rota('GET', '/api/pregoes/:id', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.painelPregao(p.id); });
-  rota('DELETE', '/api/pregoes/:id', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); await app.excluirPregao(p.id); return { ok: true }; });
+  rota('GET', '/api/pregoes/:id', 'logado', async ({ p, usuario }) => {
+    const pg = await pregao(usuario, p.id);
+    const painel = await app.painelPregao(p.id);
+    return { ...painel, pode_excluir: app.ehAdmin(usuario) || pg.criado_por === usuario?.id };
+  });
+  rota('PATCH', '/api/pregoes/:id', 'logado', async ({ p, corpo, usuario }) => { await app.exigirPregao(usuario, p.id); return app.editarLicitacao(p.id, corpo || {}); });
+  rota('DELETE', '/api/pregoes/:id', 'logado', async ({ p, usuario }) => { await app.exigirPregao(usuario, p.id, { dono: true }); await app.excluirPregao(p.id); return { ok: true }; });
   rota('POST', '/api/pregoes/:id/documentos', 'logado', async ({ p, form, usuario }) => {
     await pregao(usuario, p.id);
     const arquivos = (form?.getAll('arquivos') || []).filter((f) => typeof f === 'object');
@@ -62,12 +71,14 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
     await pregao(usuario, p.id);
     const arquivo = form?.get('arquivo');
     if (!arquivo || typeof arquivo !== 'object') throw new ErroUso('Selecione o PDF da proposta.');
-    return app.enviarProposta(p.id, { cnpj: form.get('cnpj'), razao_social: form.get('razao_social') }, arquivo);
+    return app.enviarProposta(p.id, { cnpj: form.get('cnpj'), razao_social: form.get('razao_social'), modo: form.get('modo') || null, substitui_id: form.get('substitui_id') || null, itens_disputados: form.has('itens_disputados') ? form.get('itens_disputados') : undefined }, arquivo);
   });
   rota('POST', '/api/pregoes/:id/requisitos/validar-todos', 'logado', async ({ p, corpo, usuario }) => { await pregao(usuario, p.id); return app.validarTodos(p.id, corpo.item_numero); });
   rota('POST', '/api/pregoes/:id/analisar', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.iniciarAnalise(p.id); });
   rota('PATCH', '/api/pregoes/:id/julgamento', 'logado', async ({ p, corpo, usuario }) => { await pregao(usuario, p.id); return app.definirJulgamento(p.id, corpo.por_lote ?? null); });
   rota('PATCH', '/api/pregoes/:id/criterio-ausencia', 'logado', async ({ p, corpo, usuario }) => { await pregao(usuario, p.id); return app.definirCriterioAusencia(p.id, corpo.ausencia_reprova); });
+  rota('GET', '/api/pregoes/:id/ranking', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.rankingPorItem(p.id); });
+  rota('POST', '/api/pregoes/:id/cancelar', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.cancelarProcessamento(p.id); });
   rota('POST', '/api/pregoes/:id/reprocessar-erros', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.reprocessarErros(p.id); });
   rota('GET', '/api/pregoes/:id/checklist', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.checklist(p.id); });
   rota('GET', '/api/pregoes/:id/visao-completa', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.visaoCompleta(p.id); });
@@ -82,10 +93,19 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
   });
 
   // -------------------------------------------------------------- registros de um pregão (confere o dono pelo pregão)
+  // Evidência no PDF: página com o trecho destacado (PNG) e o PDF inteiro (para abrir em outra janela).
+  rota('GET', '/api/documentos/:id/pagina', 'logado', async ({ p, q, usuario }) => { await registro(usuario, 'documentos', p.id); return app.paginaEvidencia(p.id, { pagina: q.get('n'), trecho: q.get('trecho') }); });
+  rota('GET', '/api/documentos/:id/pdf', 'logado', async ({ p, usuario }) => { await registro(usuario, 'documentos', p.id); return app.arquivoDocumento(p.id); });
+  rota('DELETE', '/api/documentos/:id', 'logado', async ({ p, usuario }) => { await registro(usuario, 'documentos', p.id); return app.excluirDocumento(p.id); });
+  rota('POST', '/api/propostas/:id/pesquisa-web', 'logado', async ({ p, corpo, usuario }) => { await registro(usuario, 'propostas', p.id); return app.pesquisarNaWeb(p.id, corpo || {}); });
+  rota('PATCH', '/api/propostas/:id', 'logado', async ({ p, corpo, usuario }) => { await registro(usuario, 'propostas', p.id); return app.editarProposta(p.id, corpo || {}); });
+  rota('DELETE', '/api/propostas/:id', 'logado', async ({ p, q, usuario }) => { await registro(usuario, 'propostas', p.id); return app.excluirProposta(p.id, { empresa: q.get('empresa') === '1' }); });
   rota('GET', '/api/propostas/:id/especificacoes', 'logado', async ({ p, usuario }) => { await registro(usuario, 'propostas', p.id); return app.especificacoesDaProposta(p.id); });
   rota('POST', '/api/propostas/:id/texto', 'logado', async ({ p, corpo, usuario }) => { await registro(usuario, 'propostas', p.id); return app.gerarTexto(p.id, corpo); });
   rota('POST', '/api/propostas/:id/texto/ia', 'logado', async ({ p, corpo, usuario }) => { await registro(usuario, 'propostas', p.id); return app.melhorarTextoComIA(p.id, corpo); });
   rota('PATCH', '/api/requisitos/:id', 'logado', async ({ p, corpo, usuario }) => { await registro(usuario, 'requisitos', p.id); return app.atualizarRequisito(p.id, corpo, usuario); });
+  rota('GET', '/api/pregoes/:id/historico', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.historicoDoPregao(p.id); });
+  rota('POST', '/api/pregoes/:id/avaliacoes/revisar-lote', 'logado', async ({ p, corpo, usuario }) => { await pregao(usuario, p.id); return app.revisarLote(p.id, corpo || {}, usuario); });
   rota('PATCH', '/api/avaliacoes/:id', 'logado', async ({ p, corpo, usuario }) => { await registro(usuario, 'avaliacoes', p.id); return app.revisarAvaliacao(p.id, corpo, usuario); });
   rota('PATCH', '/api/depara/:id', 'logado', async ({ p, corpo, usuario }) => { await registro(usuario, 'depara', p.id); return app.corrigirDepara(p.id, corpo.especificacao_id ?? null, usuario); });
   rota('POST', '/api/texto.doc', 'logado', async ({ corpo }) => ({
@@ -141,12 +161,12 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
       return undefined;
     }
     if (erro.status === 429) return evento('limite_excedido', { email: typeof corpo.email === 'string' ? corpo.email : usuario?.email, detalhe: `Excesso de pedidos em ${caminho}` });
-    if (erro.indevido) return evento('acesso_indevido', { email: usuario?.email, usuarioId: usuario?.id, detalhe: 'Tentou abrir um pregão de outra pessoa' });
+    if (erro.indevido) return evento('acesso_indevido', { email: usuario?.email, usuarioId: usuario?.id, detalhe: erro.detalhe || 'Tentou acessar uma licitação sem permissão' });
     return undefined;
   }
   const AUDITORIA = [
     [/^POST \/api\/usuarios$/, (c, s) => `Criou o usuário ${s?.usuario?.email} (${s?.usuario?.perfil_nome})`],
-    [/^DELETE \/api\/usuarios\//, (c, s) => `Excluiu o usuário ${s?.email}${s?.pregoes_transferidos ? ` (${s.pregoes_transferidos} pregão(ões) passaram para quem excluiu)` : ''}`],
+    [/^DELETE \/api\/usuarios\//, (c, s) => `Excluiu o usuário ${s?.email}${s?.pregoes_transferidos ? ` (${s.pregoes_transferidos} licitação(ões) passaram para quem excluiu)` : ''}`],
     [/^PATCH \/api\/usuarios\//, (c, s) => `Alterou ${s?.email}: ${Object.entries(c).map(([k, v]) => `${k}=${v}`).join(', ')}`],
     [/^POST \/api\/usuarios\/.+\/redefinir-senha$/, (c, s) => `Gerou senha temporária para ${s?.usuario?.email}`],
     [/^POST \/api\/usuarios\/.+\/aprovar$/, (c, s) => `Aprovou o cadastro de ${s?.email}`],
@@ -156,7 +176,7 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
     [/^POST \/api\/eu\/senha$/, () => 'Trocou a própria senha'],
     [/^POST \/api\/redefinir-senha$/, () => 'Criou nova senha pelo link do e-mail'],
     [/^POST \/api\/cadastro$/, (c) => `Pediu cadastro: ${c.email}`],
-    [/^DELETE \/api\/pregoes\//, () => 'Excluiu um pregão'],
+    [/^DELETE \/api\/pregoes\//, () => 'Excluiu uma licitação'],
   ];
   async function registrarSucesso({ url, metodo, corpo, usuario, saida, evento }) {
     if (url.pathname === '/api/login' && saida?.usuario) {
@@ -234,7 +254,7 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
       if (token && !usuario && !/^[0-9a-f]{64}$/.test(token)) await evento('token_invalido', { detalhe: 'Token de sessão com formato inválido' });
       if (acesso !== 'publica' && !usuario) return responder(401, { erro: 'Sessão expirada. Entre novamente.' });
       if (acesso === 'admin' && usuario.perfil !== 'admin') {
-        await evento('acesso_negado', { email: usuario.email, usuarioId: usuario.id, detalhe: 'Licitante tentou abrir uma área de administrador' });
+        await evento('acesso_negado', { email: usuario.email, usuarioId: usuario.id, detalhe: 'Usuário da equipe tentou abrir uma área de administrador' });
         return responder(403, { erro: 'Acesso permitido só para administradores.' });
       }
       if (acesso !== 'publica' && acesso !== 'senha' && usuario.trocar_senha) return responder(403, { erro: 'Troque a sua senha temporária para continuar.', trocar_senha: true });
@@ -263,14 +283,17 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
       let saida;
       try {
-        saida = await achada.r.funcao({ p, q: url.searchParams, corpo, form, usuario, token, ip });
+        saida = await rodarComUsuario(usuario, () => achada.r.funcao({ p, q: url.searchParams, corpo, form, usuario, token, ip }));
       } catch (erro) {
         await registrarFalha(erro, { url, corpo, usuario, evento, ip });
         throw erro;
       }
       await registrarSucesso({ url, metodo: req.method, corpo, usuario, saida, evento });
       if (saida?.__arquivo !== undefined) {
-        res.writeHead(200, { 'Content-Type': saida.tipo, 'Content-Disposition': `attachment; filename="${String(saida.nome).replace(/[^\w.-]/g, '_')}"`, ...seguranca, ...cors });
+        res.writeHead(200, {
+          'Content-Type': saida.tipo, 'Content-Disposition': `${saida.inline ? 'inline' : 'attachment'}; filename="${String(saida.nome).replace(/[^\w.-]/g, '_')}"`,
+          ...(saida.cabecalhos || {}), ...seguranca, ...cors,
+        });
         return res.end(saida.__arquivo);
       }
       return responder(200, saida ?? null);

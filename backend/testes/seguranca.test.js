@@ -53,18 +53,24 @@ test('perfis, dono do pregão, senha temporária e desativação', async () => {
 
   // senha que contém o nome do e-mail é recusada
   assert.equal((await chamar('POST', '/eu/senha', { token: tokB, corpo: { atual: 'Pregao2026Seguro', nova: 'Bruno2026xyz' } })).status, 400);
-  // cada licitante só vê o que criou; administrador vê tudo
+  // todos os usuários veem e trabalham em todos os pregões; excluir só quem criou ou o administrador
   const pregA = (await chamar('POST', '/pregoes', { token: tokA, corpo: { nome: 'Pregão da Ana' } })).corpo;
-  await chamar('POST', '/pregoes', { token: tokB, corpo: { nome: 'Pregão do Bruno' } });
-  assert.deepEqual((await chamar('GET', '/pregoes', { token: tokB })).corpo.map((p) => p.nome), ['Pregão do Bruno']);
-  assert.equal((await chamar('GET', '/pregoes', { token: admin })).corpo.length, 2);
-  // Bruno não abre, não altera e não apaga o pregão da Ana, mesmo sabendo o endereço
-  assert.equal((await chamar('GET', `/pregoes/${pregA.id}`, { token: tokB })).status, 404);
-  assert.equal((await chamar('GET', `/pregoes/${pregA.id}/checklist.csv`, { token: tokB })).status, 404);
-  assert.equal((await chamar('POST', `/pregoes/${pregA.id}/analisar`, { token: tokB })).status, 404);
-  assert.equal((await chamar('DELETE', `/pregoes/${pregA.id}`, { token: tokB })).status, 404);
+  const pregB = (await chamar('POST', '/pregoes', { token: tokB, corpo: { nome: 'Pregão do Bruno' } })).corpo;
+  const pregAdmin = (await chamar('POST', '/pregoes', { token: admin, corpo: { nome: 'Pregão do administrador' } })).corpo;
+  const nomesB = (await chamar('GET', '/pregoes', { token: tokB })).corpo.map((p) => p.nome).sort();
+  assert.deepEqual(nomesB, ['Pregão da Ana', 'Pregão do Bruno', 'Pregão do administrador']);
+  assert.equal((await chamar('GET', '/pregoes', { token: admin })).corpo.length, 3);
+  // Bruno abre e trabalha no pregão da Ana e no do administrador
+  assert.equal((await chamar('GET', `/pregoes/${pregA.id}`, { token: tokB })).status, 200);
+  assert.equal((await chamar('GET', `/pregoes/${pregAdmin.id}`, { token: tokB })).status, 200);
+  assert.equal((await chamar('GET', `/pregoes/${pregA.id}/checklist.csv`, { token: tokB })).status, 200);
+  assert.equal((await chamar('GET', `/pregoes/${pregA.id}`, { token: tokB })).corpo.pode_excluir, false);
+  assert.equal((await chamar('GET', `/pregoes/${pregB.id}`, { token: tokB })).corpo.pode_excluir, true);
+  // ...mas não exclui o que não criou
+  assert.equal((await chamar('DELETE', `/pregoes/${pregA.id}`, { token: tokB })).status, 403);
+  assert.equal((await chamar('DELETE', `/pregoes/${pregAdmin.id}`, { token: tokB })).status, 403);
   assert.equal((await chamar('GET', `/pregoes/${pregA.id}`, { token: tokA })).status, 200);
-  assert.equal((await chamar('GET', `/pregoes/${pregA.id}`, { token: admin })).status, 200);
+  assert.equal((await chamar('DELETE', `/pregoes/${pregB.id}`, { token: tokB })).status, 200);
 
   // telas de administrador
   for (const c of ['/usuarios', '/ia/painel', '/treino.jsonl']) assert.equal((await chamar('GET', c, { token: tokA })).status, 403, c);

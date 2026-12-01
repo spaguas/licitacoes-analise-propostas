@@ -1,6 +1,8 @@
 // Barra lateral azul-marinho com ondas (identidade SP Águas) e barra superior.
 import { useState } from 'react';
+import { COMPILADO_EM, VERSAO } from '../versao.js';
 import { Icone, Botao } from './Comuns.jsx';
+import { rotuloCurto } from '../modalidades.js';
 
 function Logo() {
   const [semImagem, setSemImagem] = useState(false);
@@ -14,7 +16,7 @@ function Logo() {
   );
 }
 
-export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 0, alertas = 0 }) {
+export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 0, alertas = 0, versaoApi = null }) {
   const recentes = pregoes.slice(0, 5);
   return (
     <aside className="lateral">
@@ -23,7 +25,7 @@ export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 
       <div className="lateral-org"><strong>SP Águas</strong><span>Institucional</span></div>
       <nav className="lateral-nav" aria-label="Navegação principal">
         <button type="button" className={pagina.nome === 'pregoes' ? 'ativo' : ''} onClick={() => ir({ nome: 'pregoes' })}>
-          <Icone nome="painel" /><span>Pregões</span><em>{pregoes.length}</em>
+          <Icone nome="painel" /><span>Licitações</span><em>{pregoes.length}</em>
         </button>
         {usuario?.perfil === 'admin' && (
           <>
@@ -39,13 +41,13 @@ export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 
           </>
         )}
       </nav>
-      <p className="lateral-rotulo">Processos recentes</p>
+      <p className="lateral-rotulo">Licitações recentes</p>
       <ul className="lateral-recentes">
-        {recentes.length === 0 && <li className="vazio">Seus pregões aparecerão aqui.</li>}
+        {recentes.length === 0 && <li className="vazio">Suas licitações aparecerão aqui.</li>}
         {recentes.map((p) => (
           <li key={p.id}>
             <button type="button" className={pagina.id === p.id ? 'ativo' : ''} onClick={() => ir({ nome: 'pregao', id: p.id })}>
-              <i aria-hidden="true" /><span><strong>{p.nome}</strong><small>{p.numero ? `PE ${p.numero}` : 'Aguardando edital'}</small></span>
+              <i aria-hidden="true" /><span><strong>{p.nome}</strong><small>{p.numero ? rotuloCurto(p) : 'Aguardando edital'}</small></span>
             </button>
           </li>
         ))}
@@ -53,12 +55,26 @@ export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 
       <div className="lateral-rodape">
         <div className="perfil">
           <span className="avatar" aria-hidden="true">{(usuario?.nome || '?').split(' ').map((n) => n[0]).slice(0, 2).join('')}</span>
-          <span><strong>{usuario?.nome}</strong><small>{usuario?.perfil_nome || (usuario?.perfil === 'admin' ? 'Administrador' : 'Licitante')}</small></span>
+          <span><strong>{usuario?.nome}</strong><small>{usuario?.perfil_nome || (usuario?.perfil === 'admin' ? 'Administrador' : 'Equipe')}</small></span>
           <button type="button" className="perfil-sair" onClick={sair} title="Sair"><Icone nome="sair" titulo="Sair" /></button>
         </div>
+        <Versao versaoApi={versaoApi} />
       </div>
       <div className="ondas" aria-hidden="true" />
     </aside>
+  );
+}
+
+// Versão no rodapé da barra lateral: mostra se a atualização entrou. Se a tela e a API estiverem em versões
+// diferentes, o navegador está com a tela antiga em cache (ou só uma parte foi reconstruída).
+export function Versao({ versaoApi = null }) {
+  const compilado = COMPILADO_EM ? new Date(COMPILADO_EM).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : null;
+  const diferente = versaoApi && versaoApi !== VERSAO;
+  return (
+    <p className={`versao${diferente ? ' versao-diferente' : ''}`} title={compilado ? `Tela compilada em ${compilado}` : undefined}>
+      Versão {VERSAO}
+      {diferente && <><br />A API está na versão {versaoApi}. Aperte Ctrl+F5; se continuar, reconstrua o frontend e a API.</>}
+    </p>
   );
 }
 
@@ -70,7 +86,7 @@ export function BarraSuperior({ trilha, aoNovo, ocupado }) {
       </nav>
       <div className="superior-acoes">
         <span className={`estado ${ocupado ? 'ocupado' : ''}`}><i aria-hidden="true" />{ocupado ? 'Processando documentos' : 'Sistema operacional'}</span>
-        {aoNovo && <Botao icone="mais" onClick={aoNovo}>Novo pregão</Botao>}
+        {aoNovo && <Botao icone="mais" onClick={aoNovo}>Nova licitação</Botao>}
       </div>
     </header>
   );

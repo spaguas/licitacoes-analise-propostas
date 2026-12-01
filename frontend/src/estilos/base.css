@@ -54,6 +54,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 input, select, textarea {
   width: 100%; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 6px; background: #fff; font-size: var(--t-texto);
 }
+/* Caixa de marcar e botão redondo têm tamanho fixo (a regra acima, de 100%, é só para campos de texto). */
+input[type="checkbox"], input[type="radio"] {
+  width: 18px; height: 18px; flex: 0 0 18px; margin: 0; padding: 0; accent-color: var(--petroleo); cursor: pointer;
+}
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
   outline: 3px solid var(--ciano); outline-offset: 2px;
 }

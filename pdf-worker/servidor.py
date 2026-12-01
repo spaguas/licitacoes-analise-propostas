@@ -6,6 +6,7 @@ Rotas:
   POST /analisar-proposta corpo: PDF  -> conversão (páginas + células), texto mascarado, OCR quando preciso
   POST /mascarar          corpo: JSON {"texto": "..."}
 """
+import urllib.parse
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -27,6 +28,7 @@ def analisar_edital(pdf):
         "metadados": leitura.metadados(conv["markdown"]),
         "esqueleto": leitura.esqueleto(pdf, linhas),
         "capitulos": leitura.capitulos(pdf, linhas),
+        "anexos_especificacao": leitura.especificacoes_dos_anexos(pdf, linhas),
     }
 
 
@@ -50,11 +52,15 @@ def analisar_proposta(pdf):
 class Manipulador(BaseHTTPRequestHandler):
     def _responder(self, status, corpo):
         dados = json.dumps(corpo, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(dados)))
-        self.end_headers()
-        self.wfile.write(dados)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados)))
+            self.end_headers()
+            self.wfile.write(dados)
+        except (BrokenPipeError, ConnectionResetError):
+            # A API desistiu de esperar (tempo limite). Sem isso, o log enchia de tracebacks.
+            print(f"[pdf-worker] a API não esperou a resposta de {self.path} (aumente PDF_WORKER_TIMEOUT_SEGUNDOS no .env)")
 
     def do_GET(self):
         if self.path == "/saude":
@@ -76,9 +82,35 @@ class Manipulador(BaseHTTPRequestHandler):
                 return self._responder(200, analisar_edital(corpo))
             if self.path == "/analisar-proposta":
                 return self._responder(200, analisar_proposta(corpo))
+            if self.path.startswith("/pagina"):
+                # Evidência: PNG da página com o trecho destacado (?numero=8&trecho=...)
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                r = leitura.pagina_destacada(corpo, (q.get("numero") or ["1"])[0], (q.get("trecho") or [""])[0])
+                return self._responder_png(r)
             self._responder(404, {"erro": "rota não encontrada"})
         except Exception as erro:
             self._responder(500, {"erro": f"falha ao ler o PDF: {erro}"})
+
+    def _responder_png(self, r):
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(r["png"])))
+            self.send_header("X-Encontrado", "1" if r["encontrado"] else "0")
+            self.send_header("X-Pagina", str(r["pagina"]))
+            self.send_header("X-Total-Paginas", str(r["total"]))
+            if r.get("destaque"):
+                self.send_header("X-Destaque", ",".join(str(v) for v in r["destaque"]))
+            self.end_headers()
+            self.wfile.write(r["png"])
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def log_message(self, formato, *args):  # log curto no terminal
         print("[pdf-worker]", formato % args)

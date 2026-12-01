@@ -97,7 +97,8 @@ test('licitante: acesso indevido registrado e sem acesso ao painel de segurança
   await chamar('POST', '/api/eu/senha', { token: tl, corpo: { atual: lic.senha_temporaria, nova: 'Pregao2026Ok' } });
   tl = (await chamar('POST', '/api/login', { corpo: { email: 'lia@exemplo.com', senha: 'Pregao2026Ok' } })).corpo.token;
   const doAdmin = (await chamar('POST', '/api/pregoes', { token: tk, corpo: { nome: 'Do admin' } })).corpo;
-  assert.equal((await chamar('GET', `/api/pregoes/${doAdmin.id}`, { token: tl })).status, 404);
+  assert.equal((await chamar('GET', `/api/pregoes/${doAdmin.id}`, { token: tl })).status, 200, 'licitante vê o pregão do administrador');
+  assert.equal((await chamar('DELETE', `/api/pregoes/${doAdmin.id}`, { token: tl })).status, 403, 'mas não exclui');
   assert.equal((await chamar('GET', '/api/seguranca/eventos', { token: tl })).status, 403);
   const lista = await eventos(tk);
   assert.ok(lista.some((e) => e.tipo === 'acesso_indevido' && e.email === 'lia@exemplo.com'));

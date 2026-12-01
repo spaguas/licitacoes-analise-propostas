@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { Botao, CabecalhoEtapa, Icone, Origem, operadorTela } from './Comuns.jsx';
 import { EditorRequisito } from './EditorRequisito.jsx';
+import { nomeGrupo } from '../grupos.js';
 
 const TIPO = { numerico: 'Numérico', faixa: 'Faixa', booleano: 'Sim/não', opcao: 'Opção', norma: 'Norma', condicional: 'Condicional', texto_livre: 'Texto livre', verificacao_externa: 'Verificação externa', campos_proposta: 'Campos da proposta' };
 
@@ -25,11 +26,22 @@ export function EtapaRequisitos({ dados, executar }) {
     const tecnico = (r) => r.categoria !== 'HABILITACAO';
     const lista = [{ chave: 'geral', titulo: 'Geral', filtro: (r) => tecnico(r) && r.item_numero == null && !r.lote }];
     if (porLote) {
-      const lotes = [...new Set(itens.map((i) => loteDoItem[i.numero]))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
-      for (const l of lotes) {
-        const nums = itens.filter((i) => loteDoItem[i.numero] === l).map((i) => i.numero);
-        lista.push({ chave: `lote_${l}`, titulo: `Lote ${l} · ${nums.length > 1 ? 'itens' : 'item'} ${nums.join(', ')}`, itensDoLote: nums,
-          filtro: (r) => tecnico(r) && (String(r.lote) === l || (r.item_numero != null && loteDoItem[r.item_numero] === l)) });
+      // Grupo = itens que precisam ser ofertados juntos. Item sozinho (sem requisitos comuns de grupo) é só "Item N".
+      // Ordem natural pelo primeiro item: Item 1 ... Item 17, Grupo 1 (itens 18 e 19), Item 20 ...
+      const lotes = [...new Set(itens.map((i) => loteDoItem[i.numero]))];
+      const primeiro = (l) => Math.min(...itens.filter((i) => loteDoItem[i.numero] === l).map((i) => Number(i.numero) || 0));
+      for (const l of lotes.sort((a, b) => primeiro(a) - primeiro(b))) {
+        const doGrupo = itens.filter((i) => loteDoItem[i.numero] === l);
+        const nums = doGrupo.map((i) => i.numero);
+        const temComuns = requisitos.some((r) => String(r.lote) === l && r.item_numero == null);
+        const ehGrupo = nums.length > 1 || temComuns;
+        lista.push({
+          chave: `lote_${l}`, ehGrupo,
+          titulo: ehGrupo ? `${nomeGrupo(l)} · itens ${nums.join(', ')}` : `Item ${nums[0]}`,
+          dica: ehGrupo ? doGrupo.map((i) => `Item ${i.numero}: ${i.descricao}`).join(' | ') : doGrupo[0]?.descricao,
+          itensDoLote: nums,
+          filtro: (r) => tecnico(r) && (String(r.lote) === l || (r.item_numero != null && loteDoItem[r.item_numero] === l)),
+        });
       }
     } else {
       for (const i of itens) lista.push({ chave: i.numero, titulo: `Item ${i.numero} · ${i.descricao}`, filtro: (r) => tecnico(r) && r.item_numero === i.numero });
@@ -53,7 +65,7 @@ export function EtapaRequisitos({ dados, executar }) {
         || Number(a.item_numero ?? 0) - Number(b.item_numero ?? 0) || String(a.codigo).localeCompare(String(b.codigo), 'pt-BR', { numeric: true }))
       : atual.requisitos;
     for (const r of ordenados) {
-      const prefixo = atual.itensDoLote ? (r.item_numero != null ? `Item ${r.item_numero} · ` : 'Comum ao lote · ') : '';
+      const prefixo = atual.ehGrupo ? (r.item_numero != null ? `Item ${r.item_numero} · ` : 'Comum ao grupo · ') : '';
       const s = `${prefixo}${r.secao || 'Sem seção'}`;
       if (!m.has(s)) m.set(s, []); m.get(s).push(r);
     }
@@ -71,11 +83,11 @@ export function EtapaRequisitos({ dados, executar }) {
 
   return (
     <section className="etapa">
-      <CabecalhoEtapa numero={2} rotulo="REQUISITOS" titulo={porLote ? 'Requisitos levantados por lote' : 'Requisitos levantados por item'}
+      <CabecalhoEtapa numero={2} rotulo="REQUISITOS" titulo={!porLote ? 'Requisitos levantados por item' : abas.some((a) => a.itensDoLote && !a.ehGrupo) ? 'Requisitos levantados por item e grupo' : 'Requisitos levantados por grupo'}
         acoes={<Botao variante="secundario" icone="check" disabled={!pendentes} onClick={validarAba}>Validar todos desta aba</Botao>} />
       <div className="abas" role="tablist">
         {abas.map((a) => (
-          <button key={a.chave} type="button" role="tab" aria-selected={a.chave === atual.chave} className={a.chave === atual.chave ? 'ativa' : ''} onClick={() => setAba(a.chave)}>
+          <button key={a.chave} type="button" role="tab" title={a.dica || undefined} aria-selected={a.chave === atual.chave} className={a.chave === atual.chave ? 'ativa' : ''} onClick={() => setAba(a.chave)}>
             {a.chave === 'geral' && <Icone nome="info" tamanho={15} />}{a.titulo}<em>{a.requisitos.length}</em>
           </button>
         ))}

@@ -49,6 +49,31 @@ export function validarE3(json, linhas) {
   return erros;
 }
 
+// E3 tolerante: separa os requisitos bons dos ruins, em vez de rejeitar o lote inteiro por um erro.
+// A resposta só é recusada (e a IA tenta de novo / passa para a reserva) se não for JSON com a lista,
+// ou se menos da metade das linhas ficou coberta por requisitos válidos.
+export function separarE3(json, linhas) {
+  if (!Array.isArray(json?.requisitos)) return { erroGeral: 'falta a lista "requisitos"', validos: [], descartados: [], semRequisito: linhas.map((l) => l.id) };
+  const porId = new Map(linhas.map((l) => [l.id, l]));
+  const validos = []; const descartados = [];
+  json.requisitos.forEach((r, i) => {
+    const linha = porId.get(r.linha_id);
+    const erros = linha ? checarRequisito(r, (t) => normalizar(linha.texto).includes(normalizar(t)), i) : [`requisito ${i + 1}: linha_id "${r.linha_id}" não pertence a este lote`];
+    if (erros.length) descartados.push({ requisito: r, erros }); else validos.push(r);
+  });
+  const cobertas = new Set(validos.map((r) => r.linha_id));
+  return { erroGeral: null, validos, descartados, semRequisito: linhas.filter((l) => !cobertas.has(l.id)).map((l) => l.id) };
+}
+
+export function validarE3Tolerante(json, linhas) {
+  const s = separarE3(json, linhas);
+  if (s.erroGeral) return [s.erroGeral];
+  if (linhas.length && s.semRequisito.length > linhas.length / 2) {
+    return [`só ${linhas.length - s.semRequisito.length} de ${linhas.length} linhas viraram requisitos válidos`, ...s.descartados.slice(0, 3).flatMap((d) => d.erros)];
+  }
+  return [];
+}
+
 // E3b: capítulo de texto corrido -> requisitos gerais ou de habilitação.
 export function validarE3b(json, texto) {
   if (!Array.isArray(json?.requisitos)) return ['falta a lista "requisitos"'];
@@ -94,5 +119,18 @@ export function validarE6(json, ids) {
   });
   const faltam = [...ids].filter((id) => !json.avaliacoes.some((a) => a.requisito_id === id));
   if (faltam.length) erros.push(`requisitos sem avaliação: ${faltam.join(', ')}`);
+  return erros;
+}
+
+// Pesquisa na internet (VERIFICAR EXTERNAMENTE): status conclusivo só com fonte.
+const STATUS_PESQUISA = ['ATENDE', 'NÃO ATENDE', 'VERIFICAR EXTERNAMENTE'];
+export function validarPesquisaWeb(j) {
+  const erros = [];
+  if (!j || typeof j !== 'object') return ['resposta sem JSON'];
+  if (!STATUS_PESQUISA.includes(j.status)) erros.push(`status inválido: ${j.status}`);
+  if (typeof j.justificativa !== 'string' || !j.justificativa.trim()) erros.push('falta a justificativa');
+  if (j.fontes !== undefined && !Array.isArray(j.fontes)) erros.push('fontes precisa ser uma lista');
+  const urls = (j.fontes || []).filter((f) => /^https?:\/\//i.test(String(f?.url || '')));
+  if (['ATENDE', 'NÃO ATENDE'].includes(j.status) && !urls.length) erros.push(`status ${j.status} precisa de pelo menos uma fonte com URL`);
   return erros;
 }

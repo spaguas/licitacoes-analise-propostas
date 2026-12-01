@@ -89,7 +89,7 @@ test('pregão por lote: requisitos comuns do lote, item faltante e lote não dis
   await orquestrador.aguardarOcioso();
   // Antes da análise, a Etapa 03 já avisa que o lote 1 está incompleto (falta o item 2).
   const [prop] = (await app.painelPregao(pregao.id)).propostas;
-  assert.deepEqual(prop.lotes, [{ lote: '1', itens_do_lote: ['1', '2'], faltam: ['2'] }]);
+  assert.deepEqual(prop.lotes, [{ lote: '1', nome: 'Grupo 1', itens_do_lote: ['1', '2'], faltam: ['2'] }]);
   const estrutura = (await app.painelPregao(pregao.id)).estrutura;
   assert.equal(estrutura.julgamento, 'lote');
   assert.deepEqual(estrutura.lotes.map((l) => [l.lote, l.quantidade_itens]), [['1', 2], ['2', 1]]);
@@ -99,11 +99,11 @@ test('pregão por lote: requisitos comuns do lote, item faltante e lote não dis
   const [f] = await app.visaoCompleta(pregao.id);
   const linha = (atributo) => f.linhas.find((l) => l.atributo === atributo);
   assert.equal(linha('garantia').status, 'NÃO ATENDE', 'requisito comum do lote aplicado ao item 1: 12 < 24 meses');
-  assert.equal(linha('garantia').grupo_nome, 'Lote 1 · requisitos comuns');
+  assert.equal(linha('garantia').grupo_nome, 'Grupo 1 · requisitos comuns');
   assert.equal(linha('largura').status, 'ATENDE', '130 cm dentro de 120–140 cm');
   assert.equal(linha('cor').status, 'ATENDE');
-  assert.equal(f.linhas.find((l) => l.requisito_codigo === 'LOTE-1').status, 'NÃO ATENDE', 'faltou o item 2 do lote 1');
-  assert.ok(!f.linhas.some((l) => l.requisito_codigo === 'LOTE-2'), 'lote 2 não foi disputado: sem linha de oferta completa');
+  assert.equal(f.linhas.find((l) => l.requisito_codigo === 'GRUPO-1').status, 'NÃO ATENDE', 'faltou o item 2 do lote 1');
+  assert.ok(!f.linhas.some((l) => l.requisito_codigo === 'GRUPO-2'), 'lote 2 não foi disputado: sem linha de oferta completa');
   assert.ok(f.linhas.filter((l) => l.grupo === 'item_3').every((l) => l.status === 'NÃO OFERTADO'));
   assert.equal(f.resumo, 'não atende');
   const ordem = [...new Set(f.linhas.map((l) => l.grupo))];
