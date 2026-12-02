@@ -206,7 +206,7 @@ export function Pregao({ id, setOcupado, voltar }) {
         )}
       </section>
 
-      <ProximoPasso dados={dados} aoIr={irPara} aoRanking={() => { window.location.hash = `/pregoes/${id}/ranking`; }} />
+      <ProximoPasso dados={dados} aoIr={irPara} aoRanking={() => { window.location.hash = `/pregoes/${id}/ranking`; }} aoAnalise={() => { window.location.hash = `/pregoes/${id}/analise`; }} />
 
       <div className="indicadores">
         <Indicador titulo="Requisitos extraídos" valor={indicadores.requisitos} legenda={`${indicadores.validados} validados`} icone="lista" />

@@ -65,6 +65,8 @@ export function QuadroPropostas({ pregaoId, propostas, itensPregao = [], versao,
         <div className="etapa-acoes">
           <Botao variante="secundario" icone="lista" title="Abre o ranking das propostas por item (quem mais se aproxima do edital)"
             onClick={() => { window.location.hash = `/pregoes/${pregaoId}/ranking`; }}>Ranking por item</Botao>
+          <Botao variante="secundario" icone="grafico" title="Gráficos: aderência das empresas, falhas em comum, itens em risco e histórico"
+            onClick={() => { window.location.hash = `/pregoes/${pregaoId}/analise`; }}>Análise</Botao>
           <Botao variante="secundario" icone="mais" onClick={aoEnviarProposta}>Enviar proposta</Botao>
           <Botao icone="play" disabled={!podeAnalisar} title={tituloAnalisar} onClick={aoAnalisar}>{podeAnalisar ? 'Iniciar análise' : 'Processando…'}</Botao>
         </div>

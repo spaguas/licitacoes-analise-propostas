@@ -10,7 +10,8 @@ import { agruparItens, escolherPrincipal, mesclarCampos, principalDe, representa
 import { nomeGrupo } from '../nucleo/agrupamentos.js';
 import { ordenarRanking, pontuar } from '../nucleo/ranking.js';
 import { usuarioAtual } from '../nucleo/contexto.js';
-import { FORMAS, MODALIDADES, formaValida, modalidadeValida, nomeModalidade } from '../nucleo/modalidades.js';
+import { FORMAS, MODALIDADES, formaValida, modalidadeValida, nomeModalidade, rotuloCurto } from '../nucleo/modalidades.js';
+import { montarAnalise, nomeAtributo } from '../nucleo/analise.js';
 import { MODELO_DE_NUVEM } from '../ia/roteador.js';
 import { montarTexto, semTravessao, textoParaDoc } from './textos.js';
 import { mascarar } from '../nucleo/lgpd.js';
@@ -1213,11 +1214,11 @@ export function criarAplicacao({ repo, orquestrador, config, roteador = null, em
 
   // Ranking por item: para cada item do pregão, as empresas que o ofertaram, da mais próxima do edital à mais
   // distante (regras em nucleo/ranking.js). Usa a mesma visão do checklist, então revisões humanas valem aqui.
-  async function rankingPorItem(pregaoId) {
+  async function rankingPorItem(pregaoId, { visoes: visoesProntas = null } = {}) {
     const pregao = await repo.obter('pregoes', pregaoId);
     if (!pregao) throw new ErroUso('Licitação não encontrada.', 404);
     const [visoes, itens, propostas, itensProposta] = await Promise.all([
-      visaoCompleta(pregaoId), repo.buscar('itens', { pregao_id: pregaoId }, { ordem: 'numero' }),
+      visoesProntas || visaoCompleta(pregaoId), repo.buscar('itens', { pregao_id: pregaoId }, { ordem: 'numero' }),
       repo.buscar('propostas', { pregao_id: pregaoId }), repo.buscar('itens_proposta', { pregao_id: pregaoId }),
     ]);
     const ofertas = agruparItens(propostas, itensProposta, itens); // "principal|item" -> itens lidos da empresa
@@ -1253,6 +1254,48 @@ export function criarAplicacao({ repo, orquestrador, config, roteador = null, em
       analisado: resultado.some((i) => i.propostas.some((p) => p.classe !== 'aguardando')),
       itens: resultado,
     };
+  }
+
+  // Análise da licitação: aderência de cada empresa, falhas em comum, itens em risco, preços e o histórico
+  // das empresas nas outras licitações do sistema (mesmo CNPJ). O cálculo fica em nucleo/analise.js.
+  const MAX_HISTORICO_POR_EMPRESA = 8;
+  async function analiseDaLicitacao(pregaoId) {
+    const pregao = await repo.obter('pregoes', pregaoId);
+    if (!pregao) throw new ErroUso('Licitação não encontrada.', 404);
+    const visoes = await visaoCompleta(pregaoId);
+    const ranking = await rankingPorItem(pregaoId, { visoes });
+    // Histórico: propostas principais da mesma empresa em outras licitações (as mais recentes primeiro).
+    const visoesDe = new Map(); // pregao_id -> visaoCompleta (calculada uma vez só)
+    const historico = new Map();
+    for (const v of visoes) {
+      const fornecedorId = v.fornecedor?.id;
+      if (!fornecedorId) continue;
+      const outras = (await repo.buscar('propostas', { fornecedor_id: fornecedorId }))
+        .filter((p) => p.pregao_id !== pregaoId && !p.principal_id);
+      const lista = [];
+      for (const p of outras) {
+        const outra = await repo.obter('pregoes', p.pregao_id);
+        if (!outra) continue;
+        lista.push({ proposta: p, pregao: outra });
+      }
+      lista.sort((a, b) => String(b.pregao.criado_em).localeCompare(String(a.pregao.criado_em)));
+      const resumo = [];
+      for (const { proposta, pregao: outra } of lista.slice(0, MAX_HISTORICO_POR_EMPRESA)) {
+        try {
+          if (!visoesDe.has(outra.id)) visoesDe.set(outra.id, await visaoCompleta(outra.id));
+          const dela = visoesDe.get(outra.id).find((x) => x.proposta_id === proposta.id);
+          if (!dela) continue;
+          const p = pontuar(dela.linhas);
+          resumo.push({ pregao_id: outra.id, nome: rotuloCurto(outra), aderencia: p.aderencia,
+            falhas: dela.linhas.filter((l) => l.status === 'NÃO ATENDE' || l.status === 'NÃO COMPROVADO').map((l) => nomeAtributo(l.atributo)).filter(Boolean) });
+        } catch { /* licitação antiga sem leitura completa: fica fora do histórico */ }
+      }
+      historico.set(fornecedorId, resumo);
+    }
+    return montarAnalise({
+      pregao: { id: pregao.id, nome: pregao.nome, numero: pregao.numero, processo: pregao.processo, modalidade: pregao.modalidade ?? null, forma: pregao.forma ?? null },
+      visoes, ranking: ranking.itens, historico,
+    });
   }
 
   // Texto de recusa ou de diligência de uma proposta, montado a partir dos resultados (sem IA).
@@ -1524,7 +1567,7 @@ export function criarAplicacao({ repo, orquestrador, config, roteador = null, em
   }
 
   return {
-    garantirAdmin, entrar, usuarioDoToken, criarUsuario, criarPregao, enviarDocumento, enviarProposta, excluirProposta, editarProposta, pesquisarNaWeb, excluirDocumento, cancelarProcessamento, rankingPorItem, paginaEvidencia, arquivoDocumento, historicoDoPregao, revisarLote, editarLicitacao, iniciarAnalise, reprocessarErros,
+    garantirAdmin, entrar, usuarioDoToken, criarUsuario, criarPregao, enviarDocumento, enviarProposta, excluirProposta, editarProposta, pesquisarNaWeb, excluirDocumento, cancelarProcessamento, rankingPorItem, paginaEvidencia, arquivoDocumento, historicoDoPregao, revisarLote, editarLicitacao, analiseDaLicitacao, iniciarAnalise, reprocessarErros,
     painelPregao, progressoPregao, definirCriterioAusencia, definirJulgamento, visaoCompleta, exportarVisaoCompletaCsv, gerarTexto, melhorarTextoComIA, baixarTextoDoc, especificacoesDaProposta, checklist, exportarCsv, atualizarRequisito, validarTodos, revisarAvaliacao, corrigirDepara,
     exportarTreinoJsonl, painelIA,
     listarPregoes: listarPregoesDo, excluirUsuario, situacaoEmail, testarEmail, cadastrarSe, esqueciSenha, redefinirComLink, emailAtivo, pendencias, decidirCadastro, sair, trocarMinhaSenha, listarUsuarios, atualizarUsuario, redefinirSenha, exigirPregao, exigirRegistro, ehAdmin,

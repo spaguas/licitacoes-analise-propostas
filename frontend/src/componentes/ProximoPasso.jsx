@@ -61,7 +61,7 @@ export function calcularPassos(dados) {
   return { passos, atual: atual && atual.estado !== 'andamento' ? atual : null, tudoPronto: !atual };
 }
 
-export function ProximoPasso({ dados, aoIr, aoRanking }) {
+export function ProximoPasso({ dados, aoIr, aoRanking, aoAnalise = null }) {
   const { passos, atual, tudoPronto } = calcularPassos(dados);
   return (
     <nav className="proximo-passo cartao" aria-label="Andamento da licitação">
@@ -85,6 +85,7 @@ export function ProximoPasso({ dados, aoIr, aoRanking }) {
           <>
             <span><small className="ajuda">Tudo pronto</small><strong>Análise e revisão concluídas</strong></span>
             <Botao icone="lista" onClick={aoRanking}>Ver ranking por item</Botao>
+            {aoAnalise && <Botao variante="secundario" icone="grafico" onClick={aoAnalise}>Ver análise</Botao>}
           </>
         ) : (
           <span><small className="ajuda">Em andamento</small><strong>Aguarde o processamento terminar</strong></span>

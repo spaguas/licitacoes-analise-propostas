@@ -120,6 +120,7 @@ export const api = {
   versao: () => chamar('/versao'),
   historico: (pregaoId) => chamar(`/pregoes/${pregaoId}/historico`),
   revisarLote: (pregaoId, ids, status, parecer) => chamar(`/pregoes/${pregaoId}/avaliacoes/revisar-lote`, { metodo: 'POST', corpo: { ids, status, parecer } }),
+  analise: (pregaoId) => chamar(`/pregoes/${pregaoId}/analise`),
   ranking: (pregaoId) => chamar(`/pregoes/${pregaoId}/ranking`),
   cancelarProcessamento: (pregaoId) => chamar(`/pregoes/${pregaoId}/cancelar`, { metodo: 'POST' }),
   excluirDocumento: (documentoId) => chamar(`/documentos/${documentoId}`, { metodo: 'DELETE' }),

@@ -1,4 +1,4 @@
-﻿﻿<#
+﻿<#
   Envia o projeto para o GitHub (primeira vez e atualizações).
   Uso (na pasta do projeto):
     powershell -ExecutionPolicy Bypass -File .\subir-github.ps1 -Repositorio "https://github.com/ORGANIZACAO/REPOSITORIO.git"

@@ -6,6 +6,7 @@ const CAMINHOS = {
   pasta: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z',
   documento: 'M7 3h7l5 5v13H7V3zm7 0v5h5M10 13h6M10 17h6',
   lista: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  grafico: 'M4 20V11M10 20V5M16 20v-8M21 20H3',
   empresa: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01',
   check: 'M5 12l5 5L20 7',
   x: 'M6 6l12 12M18 6L6 18',

@@ -78,6 +78,7 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
   rota('PATCH', '/api/pregoes/:id/julgamento', 'logado', async ({ p, corpo, usuario }) => { await pregao(usuario, p.id); return app.definirJulgamento(p.id, corpo.por_lote ?? null); });
   rota('PATCH', '/api/pregoes/:id/criterio-ausencia', 'logado', async ({ p, corpo, usuario }) => { await pregao(usuario, p.id); return app.definirCriterioAusencia(p.id, corpo.ausencia_reprova); });
   rota('GET', '/api/pregoes/:id/ranking', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.rankingPorItem(p.id); });
+  rota('GET', '/api/pregoes/:id/analise', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.analiseDaLicitacao(p.id); });
   rota('POST', '/api/pregoes/:id/cancelar', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.cancelarProcessamento(p.id); });
   rota('POST', '/api/pregoes/:id/reprocessar-erros', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.reprocessarErros(p.id); });
   rota('GET', '/api/pregoes/:id/checklist', 'logado', async ({ p, usuario }) => { await pregao(usuario, p.id); return app.checklist(p.id); });

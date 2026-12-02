@@ -90,6 +90,7 @@ export function Ranking({ id, voltar }) {
         </div>
         <div className="acoes-cabecalho">
           <Botao variante="secundario" icone="sair" onClick={voltar}>Voltar à licitação</Botao>
+          <Botao variante="secundario" icone="grafico" onClick={() => { window.location.hash = `/pregoes/${id}/analise`; }}>Análise da licitação</Botao>
           <Botao variante="secundario" icone="atualizar" onClick={carregar}>Atualizar</Botao>
           {dados?.itens?.some((i) => i.propostas.length) && <Botao variante="secundario" icone="baixar" onClick={() => exportarCsv(dados)}>Exportar (CSV)</Botao>}
         </div>

@@ -386,6 +386,20 @@ O botão **Ranking por item** abre outra página com as empresas ordenadas em ca
 - **Comparar:** marque 2 empresas do mesmo item e clique em **Comparar as 2 selecionadas**. Abre uma tabela lado a lado, requisito por requisito, com as diferenças primeiro e destacadas.
 - **Exportar planilha (CSV)** com o ranking.
 
+**Análise da licitação**
+
+O botão **Análise** (ao lado do Ranking por item) abre uma página com a visão de conjunto das empresas que participaram:
+
+- **Resumo:** empresas participantes, aderência média e mediana, quantas atendem a tudo, itens em risco, exigências a conferir e quanto da análise já foi revisado (e quantas revisões corrigiram a IA).
+- **Aderência ao edital por empresa:** gráfico de barras com todos os requisitos avaliados de cada empresa, com os mesmos pesos do ranking.
+- **Resultado dos requisitos por empresa:** quanto de cada empresa é atende, pendência, não comprovado e não atende.
+- **Onde as empresas mais falharam em comum:** requisitos que duas ou mais empresas não atenderam ou não comprovaram. Quando pelo menos 60% das empresas avaliadas (duas ou mais) falham no mesmo requisito, ele aparece como **exigência a conferir**: vale verificar se o texto está claro e se não restringe a competição (Lei 14.133/2021, art. 9º, I, "a"). Abaixo, os **tipos de exigência** com mais falhas.
+- **Aderência por parte do edital:** mapa de calor (gerais, itens e habilitação) que mostra onde cada empresa perde pontos.
+- **Itens: concorrência e preço:** propostas por item, o menor preço entre as empresas aceitáveis comparado ao estimado, e alertas de item **sem proposta**, em que **ninguém atende** ou com **só uma proposta**.
+- **Histórico das empresas:** outras licitações do sistema em que a mesma empresa (CNPJ) participou, a aderência média dela nessas licitações e as exigências que ela deixou de cumprir mais de uma vez.
+
+Os gráficos mostram os números ao passar o mouse (ou com Tab), e cada um tem **Ver em tabela**. **Exportar (CSV)** baixa empresas, falhas em comum e itens numa planilha.
+
 **Histórico**
 
 O botão **Histórico**, no topo da licitação, mostra quem fez o quê e quando: documentos enviados ou excluídos, propostas, requisitos alterados, revisões (status antes → depois), análises, cancelamentos, pesquisas na internet e mudanças nos dados da licitação. Dá para filtrar por tipo, buscar por texto e exportar em CSV.
