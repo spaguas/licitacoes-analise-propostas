@@ -6,7 +6,7 @@
   animation: progresso-surgir .2s ease-out;
 }
 .progresso-caixa {
-  width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+  width: min(620px, 100%); max-height: calc(100vh - 40px); overflow: auto;
   display: grid; justify-items: center; gap: 10px; padding: 30px 28px 24px;
   background: #fff; border-radius: 14px; box-shadow: 0 24px 60px rgb(10 34 56 / 35%);
   text-align: center; outline: none;
@@ -55,7 +55,9 @@
 .tarefa-icone.rodando { border: 3px solid var(--petroleo-suave); border-top-color: var(--petroleo); animation: girar .9s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
-.progresso-acoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.progresso-acoes { display: flex; gap: 10px; justify-content: center; flex-wrap: nowrap; width: 100%; margin-top: 10px; }
+.progresso-acoes .botao { white-space: nowrap; }
+@media (max-width: 560px) { .progresso-acoes { flex-wrap: wrap; } }
 
 /* ---------------- indicador minimizado ---------------- */
 .progresso-mini {
