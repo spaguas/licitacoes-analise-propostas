@@ -242,7 +242,9 @@ td.revisao { min-width: 120px; }
 /* Evidência no PDF (edital x proposta lado a lado) */
 .modal-evidencia { width: min(1400px, 96vw); max-height: 94vh; overflow: auto; display: grid; gap: 12px; }
 .evidencia-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.evidencia-topo h2 { display: flex; align-items: center; gap: 8px; margin: 0; text-transform: capitalize; }
+.evidencia-topo h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+/* Só o nome do atributo ("equipamentos_novos" -> "Equipamentos Novos"); títulos de Comparar e Histórico ficam como escritos. */
+.evidencia-atributo { text-transform: capitalize; }
 .evidencia-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; align-items: start; }
 .evidencia-lado { display: grid; gap: 8px; border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px; background: var(--fundo); }
 .evidencia-lado header { display: grid; gap: 4px; }
@@ -290,7 +292,8 @@ td.revisao { min-width: 120px; }
 .historico .filtros { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .historico .cresce { flex: 1; min-width: 220px; }
 .historico-lista section + section { margin-top: 10px; }
-.historico-lista h3 { font-size: var(--t-rotulo); text-transform: capitalize; color: var(--texto-suave); margin: 0 0 6px; }
+.historico-lista h3 { font-size: var(--t-rotulo); color: var(--texto-suave); margin: 0 0 6px; }
+.historico-lista h3::first-letter { text-transform: uppercase; }
 .historico-lista ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .historico-item { display: grid; grid-template-columns: 48px 26px 1fr; gap: 8px; align-items: start; padding: 6px 4px; border-bottom: 1px solid var(--linha); }
 .historico-hora { color: var(--texto-suave); font-variant-numeric: tabular-nums; padding-top: 2px; }
@@ -344,7 +347,8 @@ kbd { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid 
 .evidencia-pagina.arrastando { cursor: grabbing; }
 .evidencia-pagina:focus-visible { outline: 2px solid var(--petroleo); outline-offset: 1px; }
 .evidencia-zoom { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 2px 8px; border-left: 1px solid var(--linha); border-right: 1px solid var(--linha); }
-.evidencia-zoom select { padding: 2px 4px; }
+.evidencia-zoom select { padding: 2px 4px; width: auto; min-width: 74px; }
+.evidencia-zoom { flex-wrap: nowrap; white-space: nowrap; }
 .evidencia-dica { margin: 0; font-size: 12px; }
 .modal-tela-cheia .evidencia-trecho { max-height: 4.5em; }
 @media (max-width: 900px) {
@@ -451,3 +455,10 @@ kbd { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid 
 .analise-dica strong { font-size: 15px; }
 .analise-dica span { color: #d6e4ec; }
 @media (max-width: 640px) { .analise-colunas { grid-template-columns: 1fr; } .grafico-linha, .grafico-eixo { grid-template-columns: 1fr; } .grafico-eixo > span { display: none; } }
+
+/* Custo por licitação (painel Uso das IAs) */
+.custo-ia { display: grid; gap: 8px; margin-bottom: 16px; }
+.custo-ia td small { display: block; }
+.custo-alias { white-space: nowrap; }
+.custo-detalhe > td { background: var(--neutro-fundo); }
+.custo-detalhe .tabela { background: #fff; }

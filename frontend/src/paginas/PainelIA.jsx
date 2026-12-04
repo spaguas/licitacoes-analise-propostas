@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { Aviso, Botao } from '../componentes/Comuns.jsx';
 
@@ -12,6 +12,7 @@ const EXPLICACOES = [
   [/linhas sem requisito/i, 'Alguma linha do TR ficou sem requisito. Pode ser uma linha que só agrupa outras (ex.: "Características gerais:").'],
   [/requisitos sem (resposta|avaliação)/i, 'A IA deixou de responder alguns requisitos da lista.'],
   [/requisito desconhecido|especificação desconhecida|não pertence a este lote/i, 'A IA citou um código que não estava na lista enviada (inventou ou trocou um id).'],
+  [/no credits|insufficient[_ ]quota|exceeded your current quota|billing/i, 'A conta do provedor está SEM CRÉDITO (ex.: OpenAI). Ponha crédito no painel de cobrança do provedor. Enquanto isso, essa IA fica 1 hora de fora e as tarefas vão para a reserva.'],
   [/max_completion_tokens/i, 'O canal no New API acrescenta max_completion_tokens (Parameter Override). A pesquisa na internet não aceita esse parâmetro: apague o Parameter Override do canal.'],
   [/limite de tokens de saída/i, 'A IA gastou todo o limite de tokens antes de terminar o JSON (modelos com raciocínio gastam boa parte pensando). Aumente ou remova o max_completion_tokens no canal do New API. A tarefa foi para a reserva.'],
   [/unexpected end of json|unterminated string|end of data/i, 'A resposta veio cortada pela metade (resposta longa demais para o limite do modelo).'],
@@ -39,6 +40,80 @@ function explicar(e) {
   const msg = String(e.erro || '');
   const achada = EXPLICACOES.find(([re]) => re.test(msg));
   return achada ? achada[1] : (msg ? 'Veja a mensagem original abaixo.' : 'Sem mensagem registrada.');
+}
+
+// Nome legível de cada tarefa gravada em execucoes_ia.
+const NOMES_TAREFA = [
+  [/^e2/, 'Dados do edital'], [/^e3b?_|^e3_/, 'Requisitos do edital'], [/^e4/, 'Leitura da proposta'], [/^e5/, 'De-para duvidoso'],
+  [/^e6_triagem$/, 'Julgamento: triagem'], [/^e6_confirmacao$/, 'Julgamento: confirmação (só o que não deu ATENDE)'],
+  [/^e6_principal$/, 'Julgamento: principal'], [/^e6_segunda/, 'Julgamento: 2ª opinião'],
+  [/^e6b_habilitacao_triagem$/, 'Habilitação: triagem'], [/^e6b_habilitacao_confirmacao$/, 'Habilitação: confirmação'],
+  [/^e6b_habilitacao_2a$/, 'Habilitação: 2ª opinião'], [/^e6b/, 'Habilitação: principal'],
+  [/pesquisa/, 'Pesquisa na internet'], [/redac|melhorar/, 'Melhorar redação do texto'],
+];
+const nomeTarefa = (t) => NOMES_TAREFA.find(([re]) => re.test(t))?.[1] || t;
+const mil = (n) => (n || 0).toLocaleString('pt-BR');
+const dolar = (v) => `US$ ${(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: v < 1 ? 4 : 2 })}`;
+
+export function CustoPorLicitacao({ custos }) {
+  const [aberta, setAberta] = useState(null);
+  const [detalhe, setDetalhe] = useState(null);
+  const [erro, setErro] = useState('');
+  const detalhar = (id) => {
+    if (aberta === id) { setAberta(null); return; }
+    setAberta(id); setDetalhe(null); setErro('');
+    api.painelIA(id).then((d) => setDetalhe(d.custos.por_tarefa)).catch((e) => setErro(e.message));
+  };
+  const comPreco = custos.precos_configurados;
+  const custoTexto = (t) => {
+    if (!comPreco) return '-';
+    if (t.sem_detalhe && !t.custo) return 'não medido *'; // só chamadas antigas, sem o detalhe dos tokens
+    return `${dolar(t.custo)}${t.sem_detalhe ? ' *' : ''}`;
+  };
+  return (
+    <div className="cartao custo-ia">
+      <div className="painel-ia-topo"><h3>Custo por licitação</h3></div>
+      <p className="painel-ia-legenda">
+        Tokens de <b>entrada</b> (o texto enviado), de <b>saída</b> (a resposta, incluindo o <b>raciocínio</b> escondido dos modelos que pensam antes de responder) e de <b>cache</b> (texto repetido, cobrado mais barato).{' '}
+        {comPreco
+          ? 'O custo é uma estimativa com os preços de PRECOS_IA no .env; o valor oficial está no painel do provedor. * = tem chamadas de antes da v20, sem o detalhe dos tokens, que ficam fora do custo (o total de tokens delas aparece em "Por IA").'
+          : 'Para ver o custo estimado em dólar, preencha PRECOS_IA no .env com o preço por 1 milhão de tokens de cada IA (veja o README).'}
+      </p>
+      <div className="tabela-rolagem">
+        <table className="tabela">
+          <thead><tr><th>Licitação</th><th>Chamadas</th><th>Entrada</th><th>Saída</th><th>Raciocínio</th><th>Por IA</th><th>Custo estimado</th><th /></tr></thead>
+          <tbody>
+            {!custos.por_licitacao.length && <tr><td colSpan={8}>Nenhuma chamada registrada ainda.</td></tr>}
+            {custos.por_licitacao.map((l) => (
+              <Fragment key={l.pregao_id}>
+                <tr>
+                  <td><strong>{l.nome}</strong><small className="ajuda">{l.ultima ? new Date(l.ultima).toLocaleString('pt-BR') : ''}</small></td>
+                  <td>{mil(l.chamadas)}</td><td>{mil(l.entrada)}</td><td>{mil(l.saida)}</td><td>{mil(l.raciocinio)}</td>
+                  <td>{l.por_alias.map((a) => <small key={a.alias} className="custo-alias">{a.alias}: {mil(a.tokens)} tokens{comPreco && a.custo ? ` · ${dolar(a.custo)}` : ''}</small>)}</td>
+                  <td><strong>{custoTexto(l)}</strong></td>
+                  <td><button type="button" className="link" onClick={() => detalhar(l.pregao_id)} aria-expanded={aberta === l.pregao_id}>{aberta === l.pregao_id ? 'Fechar' : 'Detalhar'}</button></td>
+                </tr>
+                {aberta === l.pregao_id && (
+                  <tr className="custo-detalhe"><td colSpan={8}>
+                    {erro && <Aviso tipo="erro">{erro}</Aviso>}
+                    {!detalhe && !erro && <p className="ajuda">Carregando…</p>}
+                    {detalhe && (
+                      <table className="tabela">
+                        <thead><tr><th>Onde os tokens foram gastos</th><th>IA</th><th>Chamadas</th><th>Entrada</th><th>Saída</th><th>Raciocínio</th><th>Custo estimado</th></tr></thead>
+                        <tbody>{detalhe.map((t) => (
+                          <tr key={`${t.tarefa}|${t.alias}`}><td>{nomeTarefa(t.tarefa)}</td><td>{t.alias}</td><td>{mil(t.chamadas)}</td><td>{mil(t.entrada)}</td><td>{mil(t.saida)}</td><td>{mil(t.raciocinio)}</td><td>{custoTexto(t)}</td></tr>
+                        ))}</tbody>
+                      </table>
+                    )}
+                  </td></tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 const VAZIO = { chamadas: 0, ok: 0, erros: 0, invalidas: 0, puladas: 0, tokens: 0, latencia_media_ms: 0, hoje: 0 };
@@ -85,6 +160,7 @@ export function PainelIA() {
           );
         })}
       </div>
+      {dados?.custos && <CustoPorLicitacao custos={dados.custos} />}
       <div className="cartao">
         <div className="painel-ia-topo">
           <h3>Últimas chamadas</h3>

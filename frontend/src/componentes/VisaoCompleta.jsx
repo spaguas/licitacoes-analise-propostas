@@ -174,7 +174,7 @@ export function VisaoCompleta({ pregaoId, versao, executar , apenas = null }) {
         )}
         <p className="ajuda atalhos">Atalhos (clique na tabela antes): <kbd>↑</kbd> <kbd>↓</kbd> navegar · <kbd>Espaço</kbd> selecionar · <kbd>A</kbd> atende · <kbd>N</kbd> não atende · <kbd>C</kbd> confirmar sugestão · <kbd>R</kbd> revisar com parecer · <kbd>V</kbd> ver no PDF</p>
         <div className="tabela-rolagem" tabIndex={0} ref={tabelaRef} onKeyDown={teclado} aria-label="Tabela de requisitos (use as setas para navegar)">
-          <table className="tabela checklist">
+          <table className="tabela checklist com-selecao">
             <thead><tr>
               <th className="col-selecao"><input type="checkbox" aria-label="Selecionar todas as linhas visíveis" checked={todasMarcadas} disabled={!visiveisMarcaveis.length}
                 onChange={() => setMarcadas(todasMarcadas ? new Set() : new Set(visiveisMarcaveis))} /></th>

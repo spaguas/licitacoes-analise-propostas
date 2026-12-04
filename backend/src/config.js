@@ -17,7 +17,20 @@ const txt = (nome, padrao) => process.env[nome] ?? padrao;
 const num = (nome, padrao) => (process.env[nome] !== undefined ? Number(process.env[nome]) : padrao);
 // Corta comentário que tenha sobrado no valor ("ia-forte,ia-media   # comentário"): sem isso, o último alias
 // da lista viraria "ia-media   # comentário", que não existe, e a IA de reserva nunca seria chamada.
+const valor = (nome, padrao) => String(txt(nome, padrao)).split('#')[0].trim(); // sem comentário no fim da linha
 const lista = (nome, padrao) => txt(nome, padrao).split('#')[0].split(',').map((s) => s.trim()).filter(Boolean);
+
+// "ia-forte:1.25/10/0.125;ia-media:0.27/1.1" -> { 'ia-forte': { entrada: 1.25, saida: 10, cache: 0.125 }, ... }
+export function lerPrecos(texto) {
+  const precos = {};
+  for (const parte of String(texto || '').split('#')[0].split(';')) {
+    const [alias, valores] = parte.split(':').map((x) => x?.trim());
+    if (!alias || !valores) continue;
+    const [entrada, saida, cache] = valores.split('/').map((v) => Number(String(v).replace(',', '.')));
+    if (Number.isFinite(entrada) && Number.isFinite(saida)) precos[alias] = { entrada, saida, cache: Number.isFinite(cache) ? cache : entrada };
+  }
+  return precos;
+}
 
 export const config = {
   ambiente: txt('NODE_ENV', 'development'),
@@ -73,6 +86,8 @@ export const config = {
     // precisam vir de IAs diferentes para a divergência ter sentido.
     e6_texto_livre: lista('ROTA_E6_TEXTO_LIVRE', 'ia-forte,ia-media'),
     e6_segunda: lista('E6_SEGUNDA_OPINIAO', 'ia-media'),
+    // Modo econômico (E6_MODO=sob_demanda): a triagem julga tudo; ROTA_E6_TEXTO_LIVRE só confirma o que não deu ATENDE.
+    e6_triagem: lista('ROTA_E6_TRIAGEM', 'ia-media,ia-forte'),
   },
   limites: {
     'ia-leve': { simultaneas: num('LEVE_MAX_CONCURRENT', 2), porMinuto: num('LEVE_RPM', 10), porDia: num('LEVE_RPD', 1000), timeoutMs: num('TIMEOUT_LEVE_SEGUNDOS', 60) * 1000 },
@@ -88,6 +103,21 @@ export const config = {
   basicaMaxCaracteresLinha: num('BASICA_MAX_CARACTERES_LINHA', 140),
   basicaMaxCaracteresLote: num('BASICA_MAX_CARACTERES_LOTE', 1500),
   tentativasJson: num('TENTATIVAS_JSON_INVALIDO', 2),
+  // ---- Economia de tokens
+  // sob_demanda (padrão): no julgamento e na habilitação, a ROTA_E6_TRIAGEM (DeepSeek) julga tudo e a ia-forte
+  // só confirma o que não deu ATENDE. sempre: as duas IAs julgam tudo, como antes.
+  e6Modo: valor('E6_MODO', 'sob_demanda').toLowerCase() === 'sempre' ? 'sempre' : 'sob_demanda',
+  // Esforço de raciocínio pedido à IA forte nas tarefas de conferência (low | medium | high | vazio = padrão do modelo).
+  raciocinio: {
+    esforco: valor('IA_RACIOCINIO_ESFORCO', 'low').toLowerCase() || null,
+    aliases: lista('IA_RACIOCINIO_ALIASES', 'ia-forte'),
+    tarefas: lista('IA_RACIOCINIO_TAREFAS', 'e5_pares,e6_principal,e6_confirmacao,e6b_habilitacao,e6b_habilitacao_confirmacao'),
+  },
+  // Habilitação: manda à IA só as páginas com sinais de habilitação (certidões, atestados, balanço, declarações).
+  habilitacaoSoPaginasRelevantes: valor('HABILITACAO_SO_PAGINAS_RELEVANTES', 'true').toLowerCase() !== 'false',
+  // Preço por 1 milhão de tokens (US$), para o custo estimado no painel "Uso das IAs".
+  // Formato: alias:entrada/saida/cache;alias:... (ex.: ia-forte:1.25/10/0.125). Sem preço, o painel mostra só tokens.
+  precosIa: lerPrecos(valor('PRECOS_IA', '')),
   e3LinhasPorLote: num('E3_LINHAS_POR_LOTE', 15),
   ollamaUrl: txt('OLLAMA_URL', 'http://localhost:11434'),
   embeddingsModelo: txt('EMBEDDINGS_MODELO', 'bge-m3'),
@@ -99,6 +129,12 @@ export const config = {
   pesquisaWeb: {
     ativa: txt('PESQUISA_WEB_ATIVA', 'true').toLowerCase() === 'true',
     alias: txt('PESQUISA_WEB_ALIAS', 'ia-forte'),
+    // web_search (OpenAI) ou deepseek_web_search (DeepSeek). Vazio: escolhe pelo endereço/alias.
+    ferramenta: txt('PESQUISA_WEB_FERRAMENTA', ''),
+    // Opcional: chamar o provedor direto, sem passar pelo New API (ex.: https://api.deepseek.com).
+    url: txt('PESQUISA_WEB_URL', ''),
+    token: txt('PESQUISA_WEB_TOKEN', ''),
+    modelo: txt('PESQUISA_WEB_MODELO', ''),
     timeoutMs: num('TIMEOUT_PESQUISA_WEB_SEGUNDOS', 420) * 1000,
   },
   limiarDepara: num('LIMIAR_DEPARA', 0.55),            // bge-m3 (Ollama)

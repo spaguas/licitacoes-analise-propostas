@@ -292,7 +292,7 @@ export function combinarPareceres(principal, segunda, opcoes = {}) {
   return {
     status: concordam ? principal.status : STATUS.REVISAR,
     faltante: concordam && Boolean(principal.faltante),
-    justificativa: `ia-forte: ${principal.justificativa} | ia-media: ${segunda.justificativa}`,
+    justificativa: `${opcoes.nomes?.[0] || 'ia-forte'}: ${principal.justificativa} | ${opcoes.nomes?.[1] || 'ia-media'}: ${segunda.justificativa}`,
     metodo: 'ia',
     precisa_ia: false,
     concordancia_ias: concordam,

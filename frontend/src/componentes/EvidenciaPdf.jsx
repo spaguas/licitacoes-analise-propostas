@@ -210,7 +210,7 @@ export function EvidenciaPdf({ linha, aoFechar }) {
         <div className="evidencia-topo">
           <div>
             <p className="rotulo">EVIDÊNCIA NO PDF · {linha.requisito_codigo}</p>
-            <h2 id="evidencia-titulo"><SeloStatus status={linha.status} /> {linha.atributo ? linha.atributo.replace(/_/g, ' ') : 'Requisito'}</h2>
+            <h2 id="evidencia-titulo"><SeloStatus status={linha.status} /> <span className="evidencia-atributo">{linha.atributo ? linha.atributo.replace(/_/g, ' ') : 'Requisito'}</span></h2>
           </div>
           <Botao variante="secundario" icone="x" onClick={aoFechar}>Fechar</Botao>
         </div>

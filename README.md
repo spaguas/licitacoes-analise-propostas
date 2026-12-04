@@ -186,15 +186,34 @@ Cada tarefa tem uma **rota** no `.env`, escrita com os apelidos das IAs:
 | Exigências de habilitação | `ROTA_E3B_HABILITACAO=ia-leve,ia-media,ia-forte` | Lista padronizada, documento público |
 | Requisitos por item com regra composta | `ROTA_E3_REQUISITOS=ia-forte\|ia-media` | Divide entre as duas para nenhuma ficar sobrecarregada |
 | Requisitos gerais em texto corrido | `ROTA_E3B_TEXTO_CORRIDO=ia-forte\|ia-media` | Idem |
-| Leitura da proposta | `ROTA_E4_PROPOSTA=ia-media\|ia-forte` | A proposta nunca vai para a `ia-leve` |
+| Leitura da proposta | `ROTA_E4_PROPOSTA=ia-media,ia-forte` | DeepSeek lê; o GPT só entra se ela falhar. A proposta nunca vai para a `ia-leve` |
 | De-para quando a rede neural tem dúvida | `ROTA_E5_PARES_DUVIDOSOS=ia-forte\|ia-media` | Casos difíceis |
-| Julgamento | `ROTA_E6_TEXTO_LIVRE=ia-forte,ia-media` e `E6_SEGUNDA_OPINIAO=ia-media` | Não divide: a segunda opinião precisa ser de outra IA; se as duas discordarem, a linha fica **REVISAR** |
+| Julgamento e habilitação | `ROTA_E6_TRIAGEM=ia-media,ia-forte` e `ROTA_E6_TEXTO_LIVRE=ia-forte,ia-media` | A triagem (DeepSeek) julga todas as linhas; a `ia-forte` confere **só o que não deu ATENDE**. Se as duas discordarem, a linha fica **REVISAR**. Com `E6_MODO=sempre`, as duas julgam tudo (`E6_SEGUNDA_OPINIAO`), como antes |
+
+### 3.5 Economia de tokens
+
+A conta da IA vem quase toda da `ia-forte` (GPT com raciocínio): ela cobra também os tokens do "pensamento", que não aparecem na resposta. Por isso o sistema:
+
+- **julga em duas passadas** (`E6_MODO=sob_demanda`): a DeepSeek julga todas as linhas e a `ia-forte` só confere as que não deram ATENDE. Uma linha que só a DeepSeek julgou mostra só `ia-media` como IA, e por isso a revisão humana continua importante;
+- **pede raciocínio baixo** à `ia-forte` nas conferências (`IA_RACIOCINIO_ESFORCO=low`). Se o modelo não aceitar o parâmetro, o sistema repete sem ele sozinho;
+- **manda à habilitação só as páginas com certidões, atestados, balanço e declarações** (`HABILITACAO_SO_PAGINAS_RELEVANTES=true`). Catálogos e fichas técnicas ficam de fora. Se nenhuma página tiver esses sinais, vão todas;
+- **tira repetições do texto:** cabeçalho e rodapé que se repetem em todas as páginas aparecem só uma vez, as células de tabela que já estão no texto não vão de novo, e o contexto de cada seção da proposta vai uma vez por chamada.
+
+Os trechos que a IA cita continuam sendo conferidos contra o PDF completo.
+
+**Quanto custou cada licitação:** no menu **Uso das IAs**, a tabela **Custo por licitação** mostra os tokens de entrada, saída e raciocínio de cada licitação. **Detalhar** mostra onde foram gastos (leitura da proposta, triagem, confirmação, habilitação...). Para ver também o valor em dólar, preencha `PRECOS_IA` no `.env` com o preço por 1 milhão de tokens de cada IA, copiado da página de preços do provedor:
+
+```
+PRECOS_IA=ia-forte:ENTRADA/SAIDA/CACHE;ia-media:ENTRADA/SAIDA/CACHE
+```
+
+O valor é uma estimativa; o oficial está no painel do provedor. Chamadas feitas antes da v20 não têm o detalhe dos tokens e ficam fora do custo.
 
 O que conta como "linha básica" é definido por `BASICA_MAX_CARACTERES_LINHA` e `BASICA_MAX_CARACTERES_LOTE`. Se uma IA cortar a resposta no meio (limite de tamanho), a tarefa vai direto para a reserva. O botão **Cancelar processamento** interrompe as chamadas em andamento.
 
 > `ALIASES_NUVEM` diz para quem a proposta só pode ir **mascarada**. `ALIASES_SO_DOCUMENTOS_PUBLICOS` diz quem **nunca** recebe proposta (padrão: `ia-leve`).
 
-### 3.5 Criar o token e ligar no sistema
+### 3.6 Criar o token e ligar no sistema
 
 1. Em **API Keys → Create API Key**: Name `licitacoes-spaguas`, Group = o seu grupo, **Never expires**, **Unlimited Quota** ligado → **Submit**.
 2. Copie o token (começa com `sk-`).
@@ -208,7 +227,7 @@ O script grava o token no `.env`, reinicia a API e **testa as três IAs**. Se ap
 
 ---
 
-### 3.6 E-mail (opcional)
+### 3.7 E-mail (opcional)
 
 Com o e-mail configurado:
 - **Esqueceu a senha?** → a pessoa recebe um **link para criar uma nova senha** (vale 30 minutos, uso único).
@@ -417,7 +436,7 @@ No menu **Usuários** (só administrador):
 - **Desativar / Reativar:** desativar derruba as sessões abertas na hora.
 - **Nova senha:** gera outra senha temporária (a antiga para de funcionar).
 - **Excluir** (ícone de **lixeira** vermelha): apaga o usuário definitivamente, depois de confirmar. As **licitações que ele criou passam para o administrador que excluiu** (nada se perde); a sessão dele cai na hora. Se a pessoa só não deve mais entrar, prefira **Desativar**, que pode ser desfeito.
-- **E-mail do sistema:** quadro com a situação do envio de e-mails, os últimos envios e o botão de teste (ver seção 3.6).
+- **E-mail do sistema:** quadro com a situação do envio de e-mails, os últimos envios e o botão de teste (ver seção 3.7).
 
 O sistema impede que o administrador desative ou exclua a si mesmo e exige sempre pelo menos um administrador ativo. Exclusões e alterações ficam registradas em **Segurança → Auditoria**.
 
@@ -478,10 +497,11 @@ powershell -ExecutionPolicy Bypass -File .\atualizar.ps1
 
 O script pega o pacote mais novo da pasta Downloads, mostra qual é e pergunta se pode aplicar. Depois:
 
-1. guarda uma cópia dos arquivos que vão ser trocados em `.atualizacoes\<data>` (para desfazer, se precisar);
-2. copia os arquivos novos por cima do projeto (o `.env`, o New API e as licitações ficam como estão);
-3. reconstrói só o que mudou (telas, API, leitor de PDF) e sobe os containers;
-4. confere a versão que ficou no ar.
+1. compara cada arquivo do pacote com o da pasta (o pacote é acumulado e traz arquivos que não mudaram);
+2. guarda uma cópia dos arquivos que vão ser trocados em `.atualizacoes\<data>` (para desfazer, se precisar);
+3. copia só os arquivos novos ou alterados (o `.env`, o New API e as licitações ficam como estão);
+4. reconstrói, **uma parte por vez**, só o que mudou de verdade (telas, API, leitor de PDF), tenta de novo uma vez se o Docker cair, e sobe os containers;
+5. confere a versão que ficou no ar.
 
 No fim, aperte **Ctrl+F5** no navegador. A versão aparece no rodapé da barra lateral e na tela de login; se a tela e a API estiverem em versões diferentes, o rodapé avisa.
 
@@ -531,7 +551,9 @@ O `.env` fica na pasta do projeto e **nunca** deve ser enviado para o Git nem mo
 | `NEWAPI_TOKEN` | Token do New API (use `definir-token.ps1`) |
 | `ALIASES_SO_DOCUMENTOS_PUBLICOS` | IAs que **nunca** recebem propostas (padrão: `ia-leve`, o Gemini gratuito) |
 | `ALIASES_NUVEM` | IAs na nuvem: propostas só vão **mascaradas** |
-| `ROTA_BASICA` … `ROTA_E6_TEXTO_LIVRE`, `E6_SEGUNDA_OPINIAO` | Qual IA faz cada tarefa: `a,b` = principal e reserva; `a\|b` = divide a carga (seção 3.4) |
+| `ROTA_BASICA` … `ROTA_E6_TEXTO_LIVRE`, `ROTA_E6_TRIAGEM`, `E6_SEGUNDA_OPINIAO` | Qual IA faz cada tarefa: `a,b` = principal e reserva; `a\|b` = divide a carga (seção 3.4) |
+| `E6_MODO`, `IA_RACIOCINIO_ESFORCO`, `IA_RACIOCINIO_ALIASES`, `HABILITACAO_SO_PAGINAS_RELEVANTES` | Economia de tokens (seção 3.5) |
+| `PRECOS_IA` | Preço por 1 milhão de tokens de cada IA, para o custo estimado no **Uso das IAs** (seção 3.5) |
 | `BASICA_MAX_CARACTERES_LINHA`, `BASICA_MAX_CARACTERES_LOTE` | Até que tamanho uma linha do TR conta como "básica" (vai para a `ROTA_BASICA`) |
 | `LEVE_RPM`, `LEVE_RPD` | Limites por minuto e por dia do Gemini gratuito |
 | `MEDIA_MAX_CONCURRENT`, `FORTE_MAX_CONCURRENT`, `TIMEOUT_*_SEGUNDOS` | Chamadas simultâneas e tempo de espera de cada IA (a `ia-forte` com raciocínio pode passar de 2 minutos) |
@@ -543,7 +565,7 @@ O `.env` fica na pasta do projeto e **nunca** deve ser enviado para o Git nem mo
 | `PESQUISA_WEB_ATIVA`, `PESQUISA_WEB_ALIAS`, `TIMEOUT_PESQUISA_WEB_SEGUNDOS` | Botão **Pesquisar na internet** (liga/desliga, IA usada e tempo máximo) |
 | `OLLAMA_MODELO_LOCAL`, `EMBEDDINGS_MODELO`, `LIMIAR_DEPARA` | Só com a IA local opcional (Ollama) |
 | `MAX_PDF_MB`, `OCR_ATIVO`, `PDF_WORKER_TIMEOUT_SEGUNDOS` | Tamanho máximo dos PDFs, leitura de PDF escaneado e tempo máximo de leitura de um PDF |
-| `SMTP_HOST`, `SMTP_PORTA`, `SMTP_SEGURO`, `SMTP_USUARIO`, `SMTP_SENHA`, `SMTP_REMETENTE` | Envio de e-mails (seção 3.6) |
+| `SMTP_HOST`, `SMTP_PORTA`, `SMTP_SEGURO`, `SMTP_USUARIO`, `SMTP_SENHA`, `SMTP_REMETENTE` | Envio de e-mails (seção 3.7) |
 | `EMAIL_AVISOS_ADMIN` | Quem recebe os avisos de cadastro e os alertas de segurança |
 | `APP_URL_PUBLICA` | Endereço do sistema usado nos links dos e-mails (troque quando for para um servidor) |
 | `SEGURANCA_*` | Bloqueio automático de IP, limites e dias de histórico do monitor de segurança |
@@ -610,7 +632,7 @@ docker compose restart api
 | "Muitos pedidos seguidos" | Vários cadastros ou pedidos de senha em pouco tempo | Espere alguns minutos |
 | `configurar-email.ps1`: "O teste falhou" | Servidor, porta, usuário ou senha errados, ou a conta não pode enviar por SMTP | Confira com a TI; no Microsoft 365 a conta precisa ter **SMTP autenticado** liberado |
 | Link do e-mail "inválido ou expirado" | Passaram 30 minutos ou o link já foi usado | Peça de novo em **Esqueceu a senha?** |
-| `email-teste.js`: "E-mail não configurado" | Faltam as linhas `SMTP_*` no `.env`, ou a API não foi reiniciada | Seção 3.6; depois `docker compose up -d --force-recreate api` |
+| `email-teste.js`: "E-mail não configurado" | Faltam as linhas `SMTP_*` no `.env`, ou a API não foi reiniciada | Seção 3.7; depois `docker compose up -d --force-recreate api` |
 | `ENOTFOUND SMTP_HOST=smtp...` | A linha ficou com o nome repetido (`SMTP_HOST=SMTP_HOST=...`) | Deixe `SMTP_HOST=smtp.office365.com`, salve e reinicie a API |
 | `535 ... Authentication unsuccessful` | Senha errada ou **SMTP autenticado** desligado na conta | TI ativa o SMTP autenticado no Microsoft 365 |
 | E-mail "aceito pelo servidor" mas não chegou | Filtro de spam/quarentena | Procure no **Lixo Eletrônico**; TI confere a quarentena e libera o remetente |
@@ -623,7 +645,8 @@ docker compose restart api
 | Pesquisa na internet: erro com `max_completion_tokens` | O canal da `ia-forte` tem **Parameter Override** com esse parâmetro, que a Responses API recusa | Tire o override do canal, ou crie um canal só para a pesquisa (seção 3.3) e reinicie: `docker compose restart new-api` |
 | Leitura de PDF: "tempo esgotado" | PDF grande, com muitas tabelas | Aumente `PDF_WORKER_TIMEOUT_SEGUNDOS` no `.env` e reinicie a API |
 | "Avisar quando terminar" não mostra notificação | Acesso pelo IP da rede (o navegador só libera notificações em `localhost` ou https) | Normal: o som e o título da aba continuam funcionando |
-| Rodapé avisa versões diferentes da tela e da API | A atualização reconstruiu só uma parte | `docker compose build --no-cache api frontend; docker compose up -d` e **Ctrl+F5** |
+| Build da atualização cai com `rpc error ... EOF` ou `Input/output error` | Docker sem espaço ou memória durante o build | `docker builder prune -f` (não apaga dados) e monte uma parte por vez: `docker compose build api`, `docker compose build frontend`, `docker compose up -d`. Se continuar: feche o Docker Desktop, `wsl --shutdown`, abra de novo |
+| Rodapé avisa versões diferentes da tela e da API | A atualização reconstruiu só uma parte | `docker compose build api; docker compose build frontend; docker compose up -d` e **Ctrl+F5** |
 | Etapa com erro no pop-up | Falha de IA ou de leitura | Botão **Tentar de novo**; detalhes: `docker compose logs api --tail 50` |
 | A tela continua com a versão antiga | Cache do navegador | **Ctrl+F5** |
 | VS Code com faixa roxa "Modo Restrito" | Pasta não confiável | Clique em **Gerenciar → Confiar** |

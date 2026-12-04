@@ -9,7 +9,7 @@
     1. acha o pacote e mostra qual vai usar;
     2. guarda uma cópia dos arquivos que vão ser trocados em .atualizacoes\<data> (para desfazer, se precisar);
     3. copia os arquivos novos por cima do projeto (o .env nunca é tocado);
-    4. reconstrói só o que mudou (frontend, api, pdf-worker) e sobe os containers;
+    4. reconstrói, uma parte por vez, só o que mudou de verdade (frontend, api, pdf-worker) e sobe os containers;
     5. confere a versão que ficou no ar.
 #>
 param([string]$Zip, [switch]$SemConfirmar)
@@ -58,12 +58,27 @@ if (Test-Path $arqVersao) {
   $m = Select-String -Path $arqVersao -Pattern "VERSAO = '([^']+)'" | Select-Object -First 1
   if ($m) { $versaoNova = $m.Matches[0].Groups[1].Value }
 }
+# Só conta como mudança o arquivo que é novo ou diferente do que já está na pasta (o pacote é acumulado e
+# traz arquivos que não mudaram). Diferença só de fim de linha (CRLF x LF) não conta.
+function MesmoConteudo($novo, $atual) {
+  if (-not (Test-Path -LiteralPath $atual)) { return $false }
+  if ((Get-FileHash -LiteralPath $novo).Hash -eq (Get-FileHash -LiteralPath $atual).Hash) { return $true }
+  if ((Get-Item -LiteralPath $novo).Length -gt 5MB -or (Get-Item -LiteralPath $atual).Length -gt 5MB) { return $false }
+  $ta = [IO.File]::ReadAllText($novo) -replace "`r`n", "`n"
+  $tb = [IO.File]::ReadAllText($atual) -replace "`r`n", "`n"
+  return $ta -eq $tb
+}
+$mudados = @()
+for ($i = 0; $i -lt $arquivos.Count; $i++) {
+  if (-not (MesmoConteudo $arquivos[$i].FullName (Join-Path $projeto $relativos[$i]))) { $mudados += $i }
+}
+$relMudados = @($mudados | ForEach-Object { $relativos[$_] })
 $servicos = @()
-if ($relativos | Where-Object { $_ -like 'frontend\*' }) { $servicos += 'frontend' }
-if ($relativos | Where-Object { $_ -like 'backend\*' }) { $servicos += 'api' }
-if ($relativos | Where-Object { $_ -like 'pdf-worker\*' }) { $servicos += 'pdf-worker' }
+if ($relMudados | Where-Object { $_ -like 'frontend\*' }) { $servicos += 'frontend' }
+if ($relMudados | Where-Object { $_ -like 'backend\*' }) { $servicos += 'api' }
+if ($relMudados | Where-Object { $_ -like 'pdf-worker\*' }) { $servicos += 'pdf-worker' }
 
-Ok "$($arquivos.Count) arquivo(s)$(if ($versaoNova) { " · versão $versaoNova" })"
+Ok "$($arquivos.Count) arquivo(s) no pacote, $($mudados.Count) novo(s) ou alterado(s)$(if ($versaoNova) { " · versão $versaoNova" })"
 Ok "Vai reconstruir: $(if ($servicos) { $servicos -join ', ' } else { 'nada (só configuração)' })"
 
 if (-not $SemConfirmar) {
@@ -75,7 +90,7 @@ if (-not $SemConfirmar) {
 Passo "Guardando uma cópia dos arquivos atuais"
 $copia = Join-Path $projeto (".atualizacoes\" + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
 $guardados = 0
-foreach ($rel in $relativos) {
+foreach ($rel in $relMudados) {
   $atual = Join-Path $projeto $rel
   if (Test-Path $atual) {
     $destino = Join-Path $copia $rel
@@ -88,7 +103,7 @@ Ok "$guardados arquivo(s) guardados em $copia"
 
 # ------------------------------------------------------------------ 3. Arquivos novos
 Passo "Copiando os arquivos novos"
-for ($i = 0; $i -lt $arquivos.Count; $i++) {
+foreach ($i in $mudados) {
   $destino = Join-Path $projeto $relativos[$i]
   New-Item -ItemType Directory -Path (Split-Path $destino) -Force | Out-Null
   Copy-Item -Path $arquivos[$i].FullName -Destination $destino -Force
@@ -100,10 +115,21 @@ Ok "Arquivos atualizados (o .env não foi tocado)."
 docker info *> $null
 if ($LASTEXITCODE -ne 0) { Falha "O Docker não está rodando. Abra o Docker Desktop, espere ele ficar verde e rode este script de novo (os arquivos já foram copiados)." }
 if ($servicos) {
-  Passo "Reconstruindo: $($servicos -join ', ') (leva alguns minutos)"
-  docker compose build --no-cache @servicos
-  if ($LASTEXITCODE -ne 0) {
-    Falha "O build falhou. Os arquivos antigos estão em $copia. Mande um print das últimas linhas acima para o suporte."
+  # Uma parte por vez e aproveitando o cache: montar tudo junto e do zero derrubava o Docker
+  # ("rpc error ... EOF", "Input/output error"). Se cair, espera e tenta mais uma vez.
+  foreach ($s in $servicos) {
+    Passo "Reconstruindo: $s (leva alguns minutos)"
+    docker compose build $s
+    if ($LASTEXITCODE -ne 0) {
+      Aviso "O build de $s falhou. Tentando de novo em 15 segundos..."
+      Start-Sleep -Seconds 15
+      docker compose build $s
+    }
+    if ($LASTEXITCODE -ne 0) {
+      Falha ("O build de $s falhou duas vezes. Os arquivos antigos estão em $copia.`n" +
+             "    Libere o cache do Docker e monte de novo (não apaga dados): docker builder prune -f; docker compose build $s; docker compose up -d`n" +
+             "    Se continuar, feche o Docker Desktop, rode wsl --shutdown, abra o Docker de novo e repita. Mande um print se não resolver.")
+    }
   }
 }
 Passo "Subindo os containers"
@@ -121,7 +147,7 @@ for ($t = 0; $t -lt 30 -and -not $noAr; $t++) {
 if (-not $noAr) {
   Aviso "A API ainda não respondeu. Veja o log: docker compose logs api --tail 40"
 } elseif ($versaoNova -and $noAr -ne $versaoNova) {
-  Aviso "A API está na versão $noAr, mas o pacote é $versaoNova. Rode de novo: docker compose build --no-cache api; docker compose up -d"
+  Aviso "A API está na versão $noAr, mas o pacote é $versaoNova. Rode de novo: docker compose build api; docker compose up -d"
 } else {
   Ok "API no ar na versão $noAr"
 }

@@ -14,6 +14,12 @@ export function carregarPrompt(nome) {
   return { texto, versao };
 }
 
+// "Potência mínima" -> "potencia_minima". A IA às vezes devolve o atributo com acento ou espaço:
+// isso se conserta aqui, em vez de recusar a resposta inteira.
+export function atributoPadrao(valor) {
+  return normalizar(valor).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+}
+
 const numero = (v) => (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v.replace(',', '.'))) ? Number(v.replace(',', '.')) : v);
 
 function checarRequisito(r, ondeProcurar, i) {
@@ -23,6 +29,13 @@ function checarRequisito(r, ondeProcurar, i) {
   if ('operador' in r) { const op = normalizarOperador(r.operador); if (op !== undefined) r.operador = op; }
   if (r.tipo === 'numerico') r.valor = numero(r.valor);
   r.valor_min = numero(r.valor_min); r.valor_max = numero(r.valor_max);
+  if (r.atributo) r.atributo = atributoPadrao(r.atributo);
+  // Tipo sem os dados que ele exige (numérico sem número, faixa sem limites, opção sem lista): vira texto livre.
+  // O trecho literal continua conferido; só não se inventa valor que a IA não deu.
+  const incompleto = (r.tipo === 'numerico' && (typeof r.valor !== 'number' || !['>=', '<=', '=', '>', '<'].includes(r.operador)))
+    || (r.tipo === 'faixa' && (typeof r.valor_min !== 'number' || typeof r.valor_max !== 'number'))
+    || (r.tipo === 'opcao' && !(Array.isArray(r.opcoes) && r.opcoes.length));
+  if (incompleto) { r.tipo = 'texto_livre'; r.rebaixado = true; delete r.operador; delete r.valor; delete r.valor_min; delete r.valor_max; delete r.opcoes; }
   if (!TIPOS.includes(r.tipo)) erros.push(`${p}: tipo inválido "${r.tipo}"`);
   if (!r.atributo || !/^[a-z0-9_]+$/.test(r.atributo)) erros.push(`${p}: atributo deve ser snake_case sem acento`);
   if (!r.trecho) erros.push(`${p}: falta o trecho literal`);
@@ -79,6 +92,28 @@ export function validarE3b(json, texto) {
   if (!Array.isArray(json?.requisitos)) return ['falta a lista "requisitos"'];
   const alvo = normalizar(texto);
   return json.requisitos.flatMap((r, i) => checarRequisito(r, (t) => alvo.includes(normalizar(t)), i));
+}
+
+// E3b tolerante: um requisito ruim (trecho que não existe no texto, por exemplo) é descartado sozinho.
+// A resposta só é recusada se não for a lista ou se mais da metade dos requisitos vier com erro.
+export function separarE3b(json, texto) {
+  if (!Array.isArray(json?.requisitos)) return { erroGeral: 'falta a lista "requisitos"', validos: [], descartados: [] };
+  const alvo = normalizar(texto);
+  const validos = []; const descartados = [];
+  json.requisitos.forEach((r, i) => {
+    const erros = checarRequisito(r, (t) => alvo.includes(normalizar(t)), i);
+    if (erros.length) descartados.push({ requisito: r, erros }); else validos.push(r);
+  });
+  return { erroGeral: null, validos, descartados };
+}
+
+export function validarE3bTolerante(json, texto) {
+  const s = separarE3b(json, texto);
+  if (s.erroGeral) return [s.erroGeral];
+  if (s.descartados.length > s.validos.length) {
+    return [`só ${s.validos.length} de ${s.validos.length + s.descartados.length} requisitos vieram válidos`, ...s.descartados.slice(0, 3).flatMap((d) => d.erros)];
+  }
+  return [];
 }
 
 // E4: proposta -> especificações. O trecho precisa existir no texto das páginas OU nas células das tabelas.

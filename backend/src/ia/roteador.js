@@ -21,16 +21,21 @@ export class ErroRegraDeDados extends Error {}
 export const aliasesDaRota = (rota) => [...new Set((rota || []).flatMap((e) => String(e).split('|')).map((a) => a.trim()).filter(Boolean))];
 // Cota DIÁRIA estourada (Gemini: "GenerateRequestsPerDay...", "per day"); a de minuto passa sozinha.
 const COTA_DIARIA = /per.?day|daily|por dia|requests? per day/i;
+// Conta do provedor sem crédito (OpenAI: "You have no credits remaining", insufficient_quota). Não passa sozinho:
+// alguém precisa pôr crédito. Tentar de novo só atrasa a análise, então a IA fica de fora por um bom tempo.
+export const SEM_CREDITO = /no credits|insufficient[_ ]quota|exceeded your current quota|credit balance|billing|payment required|saldo insuficiente|sem cr[eé]dito/i;
 
 // ------------------------------------------------------------ cliente HTTP do New API
 export function criarClienteNewApi({ url, token, fetchImpl = globalThis.fetch }) {
-  // Alguns modelos (ex.: GPT com raciocínio) recusam temperature e/ou response_format.
+  // Alguns modelos (ex.: GPT com raciocínio) recusam temperature, response_format ou reasoning_effort.
   // Quando o provedor recusa um parâmetro, repetimos sem ele e lembramos disso para aquele alias.
-  const semParametro = new Map(); // alias -> Set('temperature' | 'response_format')
-  const PARAM_RECUSADO = /(temperature|response_format)[\s\S]{0,120}(unsupported|not supported|does not support|invalid|não suport)|(unsupported|not supported|does not support|invalid)[\s\S]{0,120}(temperature|response_format)/i;
+  const semParametro = new Map(); // alias -> Set('temperature' | 'response_format' | 'reasoning_effort')
+  const PARAM_RECUSADO = /(temperature|response_format|reasoning_effort)[\s\S]{0,120}(unsupported|not supported|does not support|invalid|unrecognized|unknown|não suport)|(unsupported|not supported|does not support|invalid|unrecognized|unknown)[\s\S]{0,120}(temperature|response_format|reasoning_effort)/i;
 
-  async function enviar(alias, mensagens, timeoutMs) {
+  // raciocinio: 'low' | 'medium' | 'high' | null. Em modelos com raciocínio, "low" gasta bem menos tokens escondidos.
+  async function enviar(alias, mensagens, timeoutMs, raciocinio = null) {
     const corpo = { model: alias, messages: mensagens, temperature: 0, response_format: { type: 'json_object' } };
+    if (raciocinio) corpo.reasoning_effort = raciocinio;
     for (const p of semParametro.get(alias) || []) delete corpo[p];
     try {
       return await fetchImpl(`${url.replace(/\/$/, '')}/chat/completions`, {
@@ -54,9 +59,9 @@ export function criarClienteNewApi({ url, token, fetchImpl = globalThis.fetch })
     }
   }
 
-  return async function chat(alias, mensagens, { timeoutMs }) {
+  return async function chat(alias, mensagens, { timeoutMs, raciocinio = null }) {
     const inicio = Date.now();
-    let resposta = await enviar(alias, mensagens, timeoutMs);
+    let resposta = await enviar(alias, mensagens, timeoutMs, raciocinio);
     let corpo = await resposta.json().catch(() => ({}));
     for (let tentativa = 0; resposta.status === 400 && tentativa < 2; tentativa += 1) {
       const msg = String(corpo?.error?.message || '');
@@ -65,10 +70,11 @@ export function criarClienteNewApi({ url, token, fetchImpl = globalThis.fetch })
       const antes = lista.size;
       if (/temperature/i.test(msg)) lista.add('temperature');
       if (/response_format/i.test(msg)) lista.add('response_format');
+      if (/reasoning_effort/i.test(msg)) lista.add('reasoning_effort');
       if (lista.size === antes) break;
       semParametro.set(alias, lista);
       console.warn(`[ia] ${alias} recusou ${[...lista].join(' e ')}; repetindo sem esse(s) parâmetro(s).`);
-      resposta = await enviar(alias, mensagens, timeoutMs);
+      resposta = await enviar(alias, mensagens, timeoutMs, raciocinio);
       corpo = await resposta.json().catch(() => ({}));
     }
     if (!resposta.ok) {
@@ -85,8 +91,21 @@ export function criarClienteNewApi({ url, token, fetchImpl = globalThis.fetch })
       fimPor: corpo.choices?.[0]?.finish_reason ?? null,
       modelo: corpo.model || alias,
       tokens: corpo.usage?.total_tokens ?? null,
+      uso: lerUso(corpo.usage),
       latenciaMs: Date.now() - inicio,
     };
+  };
+}
+
+// Tokens separados (o custo de entrada, saída e raciocínio é diferente; o cache sai mais barato).
+export function lerUso(u) {
+  if (!u) return null;
+  const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+  return {
+    entrada: n(u.prompt_tokens ?? u.input_tokens),
+    saida: n(u.completion_tokens ?? u.output_tokens),
+    raciocinio: n(u.completion_tokens_details?.reasoning_tokens ?? u.output_tokens_details?.reasoning_tokens),
+    cache: n(u.prompt_tokens_details?.cached_tokens ?? u.input_tokens_details?.cached_tokens),
   };
 }
 
@@ -141,10 +160,13 @@ class Limitador {
 // Modelos de nuvem reconhecidos pelo nome que o New API devolve (ex.: "deepseek-flash", "claude-sonnet-5-5").
 export const MODELO_DE_NUVEM = /deepseek|gpt-|\bo\d|claude|sonnet|haiku|opus|gemini|grok|mistral-(large|medium|small)|command-r/i;
 
-export function criarRoteador({ chat, limites, aliasesSoPublicos, aliasesNuvem, pausaAposErroMs, tentativasJson, retentativasTemporarias = 1, esperaRetentativaMs = 5000, pausaCotaDiariaMs = 3600000, registrar = async () => {} }) {
+export function criarRoteador({ chat, limites, aliasesSoPublicos, aliasesNuvem, pausaAposErroMs, tentativasJson, retentativasTemporarias = 1, esperaRetentativaMs = 5000, pausaCotaDiariaMs = 3600000, raciocinio = null, registrar = async () => {} }) {
+  // raciocinio = { esforco: 'low', aliases: ['ia-forte'], tarefas: ['e6_confirmacao', ...] }: só nessas IAs e tarefas.
+  const esforcoPara = (alias, tarefa) => (raciocinio?.esforco && raciocinio.aliases?.includes(alias) && raciocinio.tarefas?.includes(tarefa) ? raciocinio.esforco : null);
   // Rede de segurança: se um alias configurado como LOCAL responder com um modelo de NUVEM,
   // ele passa a ser tratado como nuvem (propostas mascaradas) até a API reiniciar.
   const nuvemDetectada = new Set();
+  const avisadoSemCredito = new Set(); // avisa no log uma vez por alias
   const ehNuvem = (alias) => aliasesNuvem.includes(alias) || nuvemDetectada.has(alias);
   const observarModelo = (alias, modelo) => {
     if (!aliasesNuvem.includes(alias) && !nuvemDetectada.has(alias) && MODELO_DE_NUVEM.test(String(modelo || ''))) {
@@ -213,12 +235,20 @@ export function criarRoteador({ chat, limites, aliasesSoPublicos, aliasesNuvem, 
         await lim.entrar();
         let resposta;
         try {
-          resposta = await chat(alias, mensagens, { timeoutMs: limites[alias].timeoutMs });
+          resposta = await chat(alias, mensagens, { timeoutMs: limites[alias].timeoutMs, raciocinio: esforcoPara(alias, tarefa) });
         } catch (erro) {
           lim.sair();
           if (erro.cancelado) throw erro; // cancelado: não registra erro nem passa para a reserva
           await registrar({ pregaoId, tarefa, alias, status: 'erro', erro: erro.status ? `HTTP ${erro.status}: ${erro.message}` : erro.message });
           falhas.push(`${alias}: ${erro.message}`);
+          if (SEM_CREDITO.test(erro.message)) {
+            lim.pausaAte = Date.now() + pausaCotaDiariaMs;
+            if (!avisadoSemCredito.has(alias)) {
+              avisadoSemCredito.add(alias);
+              console.warn(`[ia] ${alias}: a conta do provedor está SEM CRÉDITO. Fica fora por ${Math.round(pausaCotaDiariaMs / 60000)} min e as tarefas seguem pela reserva. Ponha crédito no provedor (ex.: platform.openai.com > Billing).`);
+            }
+            break;
+          }
           if (erro.status === 429 && COTA_DIARIA.test(erro.message)) {
             // Cota do dia acabou no provedor: nem adianta tentar de novo agora.
             lim.pausaAte = Date.now() + Math.max(erro.aguardarMs ?? 0, pausaCotaDiariaMs);
@@ -242,14 +272,14 @@ export function criarRoteador({ chat, limites, aliasesSoPublicos, aliasesNuvem, 
           // Resposta cortada no limite de tokens: repetir na mesma IA daria o mesmo corte. Vai direto para a reserva.
           const msg = 'resposta cortada: limite de tokens de saída atingido (max_completion_tokens no New API, se houver, ou limite do modelo)';
           observarModelo(alias, resposta.modelo);
-          await registrar({ pregaoId, tarefa, alias, modelo: resposta.modelo, tokens: resposta.tokens, latenciaMs: resposta.latenciaMs, status: 'invalido', erro: msg });
+          await registrar({ pregaoId, tarefa, alias, modelo: resposta.modelo, tokens: resposta.tokens, uso: resposta.uso, latenciaMs: resposta.latenciaMs, status: 'invalido', erro: msg });
           falhas.push(`${alias}: ${msg}`);
           break;
         }
         let json; let erros;
         try { json = lerJson(resposta.conteudo); erros = validar(json); } catch (e) { erros = [e.message]; }
         observarModelo(alias, resposta.modelo);
-        await registrar({ pregaoId, tarefa, alias, modelo: resposta.modelo, tokens: resposta.tokens, latenciaMs: resposta.latenciaMs, status: erros.length ? 'invalido' : 'ok', erro: erros.slice(0, 5).join(' | ') || null });
+        await registrar({ pregaoId, tarefa, alias, modelo: resposta.modelo, tokens: resposta.tokens, uso: resposta.uso, latenciaMs: resposta.latenciaMs, status: erros.length ? 'invalido' : 'ok', erro: erros.slice(0, 5).join(' | ') || null });
         if (!erros.length) return { json, alias, modelo: resposta.modelo };
         falhas.push(`${alias} (tentativa ${tentativa}): ${erros.slice(0, 3).join(' | ')}`);
         mensagens.push({ role: 'assistant', content: resposta.conteudo });
@@ -266,15 +296,22 @@ export function criarRoteador({ chat, limites, aliasesSoPublicos, aliasesNuvem, 
 // Responses API do New API (/v1/responses) com a ferramenta web_search: o modelo pesquisa e responde
 // citando as fontes. Usada só sob demanda, nas linhas VERIFICAR EXTERNAMENTE (modelo x ficha técnica).
 // Só vão para a pesquisa marca, modelo e o texto público do edital: nenhum dado pessoal da proposta.
-export function criarClientePesquisaWeb({ url, token, fetchImpl = globalThis.fetch }) {
+// A OpenAI chama a ferramenta de "web_search"; a DeepSeek, de "deepseek_web_search" (mesmo formato de resposta).
+export function ferramentaDePesquisa({ ferramenta, url, alias, modelo }) {
+  if (ferramenta) return ferramenta;
+  return /deepseek/i.test(`${url} ${modelo || ''}`) || alias === 'ia-media' ? 'deepseek_web_search' : 'web_search';
+}
+
+export function criarClientePesquisaWeb({ url, token, ferramenta = '', modelo = '', fetchImpl = globalThis.fetch }) {
   return async function pesquisar(alias, { instrucoes, entrada, timeoutMs = 300000 }) {
+    const tipo = ferramentaDePesquisa({ ferramenta, url, alias, modelo });
     const inicio = Date.now();
     let resposta;
     try {
       resposta = await fetchImpl(`${url.replace(/\/$/, '')}/responses`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ model: alias, instructions: instrucoes, input: entrada, tools: [{ type: 'web_search' }] }),
+        body: JSON.stringify({ model: modelo || alias, instructions: instrucoes, input: entrada, tools: [{ type: tipo }] }),
         signal: sinalComTempo(timeoutMs),
       });
     } catch (erro) {
@@ -289,10 +326,12 @@ export function criarClientePesquisaWeb({ url, token, fetchImpl = globalThis.fet
         throw new Error(`O canal da ${alias} no New API acrescenta "max_completion_tokens" (Parameter Override), que a pesquisa na internet não aceita. No New API, apague o Parameter Override do canal ou use um canal só para a pesquisa (PESQUISA_WEB_ALIAS). Detalhe: ${msg}`);
       }
       if ([404, 405].includes(resposta.status) || /invalid url|no route|不支持/i.test(msg)) {
-        throw new Error(`O New API não aceitou a pesquisa na internet (/v1/responses): ${msg}. Atualize o New API ou confira se o canal da ${alias} é do tipo OpenAI.`);
+        throw new Error(`O New API não aceitou a pesquisa na internet (/v1/responses): ${msg}. Atualize o New API, confira o tipo do canal da ${alias} ou chame o provedor direto (PESQUISA_WEB_URL e PESQUISA_WEB_TOKEN).`);
       }
       throw new Error(`HTTP ${resposta.status}: ${msg}`);
     }
+    // A DeepSeek pode responder 200 com status "failed": confere o status em vez de confiar só no HTTP.
+    if (corpo.status === 'failed') throw new Error(`a pesquisa falhou no provedor: ${corpo.error?.message || corpo.error?.code || 'sem detalhe'}`);
     // Texto final e fontes citadas (anotações url_citation).
     let texto = typeof corpo.output_text === 'string' ? corpo.output_text : '';
     const fontes = [];

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { criarRepositorioMemoria } from '../src/db/repositorio.js';
 import { criarAplicacao } from '../src/servicos/aplicacao.js';
 import { criarEtapas } from '../src/pipeline/etapas.js';
-import { criarClientePesquisaWeb } from '../src/ia/roteador.js';
+import { criarClientePesquisaWeb, ferramentaDePesquisa } from '../src/ia/roteador.js';
 import { validarPesquisaWeb } from '../src/ia/validacoes.js';
 
 const config = { uploadDir: mkdtempSync(path.join(tmpdir(), 'licit-')), maxPdfMb: 5, ausenciaReprova: false, localTextos: 'São Paulo', rotas: {}, pesquisaWeb: { ativa: true, alias: 'ia-forte', timeoutMs: 1000 } };
@@ -99,4 +99,34 @@ test('New API sem /v1/responses: mensagem clara', async () => {
 test('Parameter Override com max_completion_tokens no canal: mensagem explica o que mudar no New API', async () => {
   const fetchImpl = async () => ({ ok: false, status: 400, json: async () => ({ error: { message: "Unsupported parameter: 'max_completion_tokens'. In the Responses API, this parameter has moved to 'max_output_tokens'." } }) });
   await assert.rejects(criarClientePesquisaWeb({ url: 'http://x/v1', token: 't', fetchImpl })('ia-forte', { instrucoes: 'i', entrada: 'e' }), /Parameter Override/);
+});
+
+// Pesquisa pela DeepSeek: ferramenta deepseek_web_search, modelo próprio e status "failed" tratado.
+
+test('escolhe a ferramenta de busca do provedor', () => {
+  assert.equal(ferramentaDePesquisa({ url: 'http://new-api:3000/v1', alias: 'ia-forte' }), 'web_search');
+  assert.equal(ferramentaDePesquisa({ url: 'http://new-api:3000/v1', alias: 'ia-media' }), 'deepseek_web_search');
+  assert.equal(ferramentaDePesquisa({ url: 'https://api.deepseek.com', alias: 'qualquer' }), 'deepseek_web_search');
+  assert.equal(ferramentaDePesquisa({ ferramenta: 'web_search', url: 'https://api.deepseek.com', alias: 'ia-media' }), 'web_search');
+});
+
+test('pesquisa direto na DeepSeek: manda deepseek_web_search e lê as fontes', async () => {
+  let enviado;
+  const fetchImpl = async (u, op) => { enviado = { u, corpo: JSON.parse(op.body) }; return { ok: true, status: 200, json: async () => ({
+    status: 'completed', model: 'deepseek-flash',
+    output: [{ type: 'web_search_call', status: 'completed', kind: 'search' }, { type: 'message', content: [{ type: 'output_text', text: '{"status":"ATENDE"}', annotations: [{ type: 'url_citation', url: 'https://fabricante.com/ficha', title: 'Ficha' }] }] }],
+  }) }; };
+  const pesquisar = criarClientePesquisaWeb({ url: 'https://api.deepseek.com', token: 'k', modelo: 'deepseek-flash', fetchImpl });
+  const r = await pesquisar('ia-media', { instrucoes: 'x', entrada: 'y' });
+  assert.equal(enviado.u, 'https://api.deepseek.com/responses');
+  assert.equal(enviado.corpo.model, 'deepseek-flash');
+  assert.deepEqual(enviado.corpo.tools, [{ type: 'deepseek_web_search' }]);
+  assert.equal(r.pesquisou, true);
+  assert.equal(r.fontes[0].url, 'https://fabricante.com/ficha');
+});
+
+test('status "failed" com HTTP 200 vira erro', async () => {
+  const fetchImpl = async () => ({ ok: true, status: 200, json: async () => ({ status: 'failed', error: { code: 'server_error' } }) });
+  const pesquisar = criarClientePesquisaWeb({ url: 'https://api.deepseek.com', token: 'k', fetchImpl });
+  await assert.rejects(() => pesquisar('ia-media', { instrucoes: 'x', entrada: 'y' }), /server_error/);
 });

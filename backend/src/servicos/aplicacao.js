@@ -12,7 +12,8 @@ import { ordenarRanking, pontuar } from '../nucleo/ranking.js';
 import { usuarioAtual } from '../nucleo/contexto.js';
 import { FORMAS, MODALIDADES, formaValida, modalidadeValida, nomeModalidade, rotuloCurto } from '../nucleo/modalidades.js';
 import { montarAnalise, nomeAtributo } from '../nucleo/analise.js';
-import { MODELO_DE_NUVEM } from '../ia/roteador.js';
+import { resumirCustos } from '../nucleo/custos.js';
+import { MODELO_DE_NUVEM, SEM_CREDITO } from '../ia/roteador.js';
 import { montarTexto, semTravessao, textoParaDoc } from './textos.js';
 import { mascarar } from '../nucleo/lgpd.js';
 import { carregarPrompt } from '../ia/validacoes.js';
@@ -1516,7 +1517,12 @@ export function criarAplicacao({ repo, orquestrador, config, roteador = null, em
     return (await repo.buscar('exemplos_treino')).map((e) => JSON.stringify(e.dados)).join('\n');
   }
   async function painelIA(pregaoId) {
-    const ex = await repo.buscar('execucoes_ia', pregaoId ? { pregao_id: pregaoId } : {});
+    const todas = await repo.buscar('execucoes_ia', {});
+    const ex = pregaoId ? todas.filter((e) => e.pregao_id === pregaoId) : todas;
+    // Custo estimado por licitação e por tarefa (preços em PRECOS_IA no .env).
+    const licitacoes = Object.fromEntries((await repo.buscar('pregoes', {})).map((p) => [p.id, p]));
+    const custos = resumirCustos(todas, config.precosIa, (id) => (licitacoes[id] ? rotuloCurto(licitacoes[id]) : 'Licitação excluída'));
+    const custosDaSelecao = pregaoId ? resumirCustos(ex, config.precosIa).por_tarefa : custos.por_tarefa;
     const porAlias = {};
     for (const e of ex) {
       const p = porAlias[e.alias] || (porAlias[e.alias] = { alias: e.alias, chamadas: 0, ok: 0, erros: 0, invalidas: 0, puladas: 0, tokens: 0, latencia_ms: 0 });
@@ -1537,6 +1543,11 @@ export function criarAplicacao({ repo, orquestrador, config, roteador = null, em
       if (/gpt-|\bo\d/.test(t)) return 'GPT (OpenAI)';
       return m || null;
     };
+    // Sem crédito: a última chamada do alias nas últimas 2 horas foi recusada por falta de crédito.
+    const semCredito = (alias) => {
+      const ultima = [...ordenadas].reverse().find((e) => e.alias === alias && e.status !== 'pulado');
+      return ultima && ultima.status === 'erro' && SEM_CREDITO.test(String(ultima.erro || '')) && Date.now() - new Date(ultima.criado_em) < 7200000 ? ultima : null;
+    };
     const frentes = ['ia-leve', 'ia-media', 'ia-forte'].map((alias) => {
       const doAlias = ordenadas.filter((e) => e.alias === alias && e.modelo && e.modelo !== alias);
       const modelo = doAlias.at(-1)?.modelo || null;
@@ -1555,7 +1566,9 @@ export function criarAplicacao({ repo, orquestrador, config, roteador = null, em
         // PERIGO: respondeu com modelo de nuvem, mas o .env diz que é local
         alerta: respondeuNuvem && !configuradaNuvem
           ? `A ${alias} está respondendo com "${modelo}" (nuvem), mas não está em ALIASES_NUVEM no .env. Por segurança o sistema já passou a mascarar as propostas para ela; corrija o .env para ficar permanente.`
-          : null,
+          : semCredito(alias)
+            ? `A ${alias} está SEM CRÉDITO no provedor (última recusa em ${new Date(semCredito(alias).criado_em).toLocaleString('pt-BR')}). As tarefas dela estão indo para a reserva, que é mais fraca. Ponha crédito no painel de cobrança do provedor (OpenAI: platform.openai.com > Billing).`
+            : null,
       };
     });
     return {
@@ -1563,6 +1576,7 @@ export function criarAplicacao({ repo, orquestrador, config, roteador = null, em
       frentes,
       pagas: frentes.filter((f) => f.pago).map((f) => f.alias),
       ultimas: ex.slice(-60).reverse(),
+      custos: { por_licitacao: custos.por_licitacao.slice(0, 30), por_tarefa: custosDaSelecao, precos_configurados: custos.precos_configurados, pregao_id: pregaoId || null },
     };
   }
 

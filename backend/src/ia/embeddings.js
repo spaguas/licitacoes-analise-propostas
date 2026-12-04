@@ -51,9 +51,10 @@ export function criarEmbedder({
     return vetores;
   }
 
+  let semCreditoAte = 0;
   return {
     async vetores(textos) {
-      if (via === 'newapi' && newApi?.token) {
+      if (via === 'newapi' && newApi?.token && Date.now() >= semCreditoAte) {
         try {
           const v = await viaNewApi(textos);
           if (avisouFalhaNuvem) { console.log('[de-para] rede neural (New API) voltou a responder.'); avisouFalhaNuvem = false; }
@@ -63,6 +64,8 @@ export function criarEmbedder({
           // Tenta de novo na próxima comparação (não desliga de vez, como no Ollama).
           if (!avisouFalhaNuvem) console.warn(`[de-para] rede neural pelo New API (${alias}) falhou: ${erro.message}. Usando n-gramas por enquanto.`);
           avisouFalhaNuvem = true;
+          // Sem crédito no provedor: nem tenta de novo por 1 hora (cada tentativa só atrasa a análise).
+          if (/no credits|insufficient[_ ]quota|exceeded your current quota|billing/i.test(erro.message)) semCreditoAte = Date.now() + 3600000;
         }
       } else if (via === 'ollama' && ollamaUrl && ollamaDisponivel !== false) {
         try {

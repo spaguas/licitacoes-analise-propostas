@@ -14,7 +14,9 @@ import { detectarJulgamento } from '../nucleo/julgamento.js';
 import { conflitosDosAnexos, ligarAnexosAosItens } from '../nucleo/anexos.js';
 import { detectarAgrupamentos, nomeGrupo } from '../nucleo/agrupamentos.js';
 import { linhasBasicas } from '../nucleo/dificuldade.js';
-import { carregarPrompt, separarE3, validarE3, validarE3b, validarE3Tolerante, validarE4, validarE5, validarE6, validarPesquisaWeb } from '../ia/validacoes.js';
+import { aliasesDaRota } from '../ia/roteador.js';
+import { celulasNovas, limparRepeticoes, paginasDeHabilitacao, paraConfirmar } from '../nucleo/economia.js';
+import { carregarPrompt, separarE3, separarE3b, validarE3, validarE3b, validarE3bTolerante, validarE3Tolerante, validarE4, validarE5, validarE6, validarPesquisaWeb } from '../ia/validacoes.js';
 import { lerJson } from '../ia/roteador.js';
 
 const PROMPTS = {
@@ -313,10 +315,12 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
         // Habilitação (lista padronizada de documentos) é tarefa básica; requisitos gerais técnicos vão para as pagas.
         tarefa: `e3b_${categoria.toLowerCase()}`, pregaoId: tarefa.pregao_id, rota: categoria === 'HABILITACAO' ? config.rotas.e3b_habilitacao : config.rotas.e3b_texto_corrido, dados: 'publico',
         montar: async () => ({ mensagens: msgs(PROMPTS.e3b, { categoria, titulo, texto: parte }), mascarado: false }),
-        validar: (json) => validarE3b(json, parte),
+        validar: (json) => validarE3bTolerante(json, parte),
       });
       if (!(await documentoExiste(documento_id))) return;
-      for (const q of r.json.requisitos) {
+      const { validos, descartados } = separarE3b(r.json, parte);
+      if (descartados.length) console.warn(`[e3b] ${titulo}: ${descartados.length} requisito(s) descartado(s) por erro da IA:`, descartados.slice(0, 3).flatMap((d) => d.erros).join(' | '));
+      for (const q of validos) {
         n += 1;
         const pag = localizarTrecho(q.trecho, doc.analise.paginas.map((p) => ({ ...p, tipo: 'pagina' })));
         await repo.inserir('requisitos', {
@@ -346,6 +350,12 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     const secoes = [...new Set((await repo.buscar('requisitos', { pregao_id: tarefa.pregao_id })).map((r) => r.secao).filter(Boolean))];
     const original = [...paginas, ...celulas];
     const mascaradas = original.map((f) => ({ ...f, texto: mascarar(f.texto) }));
+    // O que vai para a IA: páginas sem cabeçalho/rodapé repetidos e só as células que não estão iguais no texto.
+    // A conferência dos trechos (validarE4) continua usando o texto completo.
+    const enxutas = {
+      original: limparRepeticoes(paginas).paginas,
+      mascaradas: limparRepeticoes(mascaradas.filter((f) => f.tipo === 'pagina')).paginas,
+    };
 
     // Propostas grandes (catálogos) são lidas em blocos de páginas para caber no contexto do modelo local.
     const blocos = []; let atual = [];
@@ -367,8 +377,9 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
         tarefa: 'e4_proposta', pregaoId: tarefa.pregao_id, rota: config.rotas.e4_proposta, dados: 'proposta',
         montar: async ({ nuvem }) => {
           fontesUsadas = nuvem ? mascaradas : original;
-          const pg = fontesUsadas.filter((f) => f.tipo === 'pagina' && nums.has(f.pagina));
-          const cel = [...new Set(fontesUsadas.filter((f) => f.tipo === 'celula' && nums.has(f.pagina)).map((f) => f.texto))];
+          const completas = fontesUsadas.filter((f) => f.tipo === 'pagina' && nums.has(f.pagina));
+          const pg = (nuvem ? enxutas.mascaradas : enxutas.original).filter((f) => nums.has(f.pagina));
+          const cel = [...new Set(celulasNovas(fontesUsadas.filter((f) => f.tipo === 'celula' && nums.has(f.pagina)), completas).map((f) => f.texto))];
           return { mensagens: msgs(PROMPTS.e4, { itens_do_edital: itensDoEdital, secoes_do_edital: secoes, texto: pg.map((p) => `[página ${p.pagina}]\n${p.texto}`).join('\n\n'), celulas: cel }), mascarado: nuvem };
         },
         validar: (json) => validarE4(json, fontesUsadas),
@@ -481,26 +492,62 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
       if (r.precisa_ia) paraIA.push(p); else resultados.set(p.req.id, { ...r, aliases: [] });
     }
     if (paraIA.length) {
-      await progresso(60, `IA julgando ${paraIA.length} requisitos descritivos (com segunda opinião)`);
-      const ids = new Set(paraIA.map((p) => p.req.id));
-      const montarE6 = async ({ nuvem }) => ({
-        mascarado: nuvem,
-        mensagens: msgs(PROMPTS.e6, {
-          item_ofertado: { marca: ip.marca, fabricante: ip.fabricante, modelo: ip.modelo, quantidade: ip.quantidade, valor_unitario: ip.valor_unitario },
-          avaliacoes: paraIA.map((p) => ({
-            requisito_id: p.req.id, secao: p.req.secao, requisito: p.req.origem.trecho,
-            especificacao: p.spec ? (nuvem ? mascarar(p.spec.origem.trecho) : p.spec.origem.trecho) : null,
-            contexto_da_secao: specs.filter((s) => p.secao && s.secao_declarada === p.secao).map((s) => (nuvem ? mascarar(s.origem.trecho) : s.origem.trecho)),
-          })),
-        }),
-      });
-      const chamar = (rota, tarefaNome) => roteador.executar({ tarefa: tarefaNome, pregaoId: ip.pregao_id, rota, dados: 'proposta', montar: montarE6, validar: (j) => validarE6(j, ids) })
+      // Contexto de cada seção da proposta vai uma vez só por chamada (antes ia repetido em cada requisito).
+      const trechoDe = (spec, nuvem) => (nuvem ? mascarar(spec.origem.trecho) : spec.origem.trecho);
+      const montarE6 = (lista) => async ({ nuvem }) => {
+        const secoes = [...new Set(lista.map((p) => p.secao).filter(Boolean))];
+        return {
+          mascarado: nuvem,
+          mensagens: msgs(PROMPTS.e6, {
+            item_ofertado: { marca: ip.marca, fabricante: ip.fabricante, modelo: ip.modelo, quantidade: ip.quantidade, valor_unitario: ip.valor_unitario },
+            contexto_das_secoes: Object.fromEntries(secoes.map((sec) => [sec, specs.filter((x) => x.secao_declarada === sec).map((x) => trechoDe(x, nuvem))])),
+            avaliacoes: lista.map((p) => ({
+              requisito_id: p.req.id, secao: p.req.secao, requisito: p.req.origem.trecho,
+              especificacao: p.spec ? trechoDe(p.spec, nuvem) : null,
+              secao_da_proposta: p.secao || null,
+            })),
+          }),
+        };
+      };
+      const chamar = (rota, tarefaNome, lista) => roteador.executar({
+        tarefa: tarefaNome, pregaoId: ip.pregao_id, rota, dados: 'proposta', montar: montarE6(lista), validar: (j) => validarE6(j, new Set(lista.map((p) => p.req.id))),
+      })
         .then((r) => ({ alias: r.alias, porId: Object.fromEntries(r.json.avaliacoes.map((x) => [x.requisito_id, x])) }))
         .catch((erro) => { console.warn(`[E6] ${tarefaNome}:`, erro.message); return null; });
-      const [principal, segunda] = await Promise.all([chamar(config.rotas.e6_texto_livre, 'e6_principal'), chamar(config.rotas.e6_segunda, 'e6_segunda_opiniao')]);
-      for (const p of paraIA) {
-        const c = combinarPareceres(principal?.porId[p.req.id], segunda?.porId[p.req.id], opcoesRegra);
-        resultados.set(p.req.id, { ...c, aliases: [principal?.alias, segunda?.alias].filter(Boolean) });
+
+      if (config.e6Modo === 'sempre') {
+        await progresso(60, `IA julgando ${paraIA.length} requisitos descritivos (com segunda opinião)`);
+        const [principal, segunda] = await Promise.all([chamar(config.rotas.e6_texto_livre, 'e6_principal', paraIA), chamar(config.rotas.e6_segunda, 'e6_segunda_opiniao', paraIA)]);
+        for (const p of paraIA) {
+          const c = combinarPareceres(principal?.porId[p.req.id], segunda?.porId[p.req.id], { ...opcoesRegra, nomes: [principal?.alias, segunda?.alias] });
+          resultados.set(p.req.id, { ...c, aliases: [principal?.alias, segunda?.alias].filter(Boolean) });
+        }
+      } else {
+        // Modo econômico: a triagem julga tudo; a IA forte só confirma o que não saiu ATENDE.
+        await progresso(60, `IA julgando ${paraIA.length} requisitos descritivos (triagem)`);
+        const triagem = await chamar(config.rotas.e6_triagem, 'e6_triagem', paraIA);
+        const idsConfirmar = new Set(paraConfirmar(paraIA.map((p) => p.req.id), triagem, aliasesDaRota(config.rotas.e6_texto_livre)[0]));
+        const listaConfirmar = paraIA.filter((p) => idsConfirmar.has(p.req.id));
+        let confirmacao = null;
+        if (listaConfirmar.length) {
+          await progresso(72, `IA forte conferindo ${listaConfirmar.length} de ${paraIA.length} requisito(s) que não deram ATENDE`);
+          confirmacao = await chamar(config.rotas.e6_texto_livre, 'e6_confirmacao', listaConfirmar);
+          if (confirmacao && triagem && confirmacao.alias === triagem.alias) confirmacao = { ...confirmacao, mesmaIA: true };
+        }
+        for (const p of paraIA) {
+          const t = triagem?.porId[p.req.id];
+          const c = idsConfirmar.has(p.req.id) ? confirmacao?.porId[p.req.id] : null;
+          let r; let aliases;
+          if (c && t && !confirmacao.mesmaIA) {
+            r = combinarPareceres(c, t, { ...opcoesRegra, nomes: [confirmacao.alias, triagem.alias] });
+            aliases = [confirmacao.alias, triagem.alias];
+          } else if (c) {
+            r = combinarPareceres(c, null, opcoesRegra); aliases = [confirmacao.alias];
+          } else {
+            r = combinarPareceres(t, null, opcoesRegra); aliases = [triagem?.alias].filter(Boolean);
+          }
+          resultados.set(p.req.id, { ...r, aliases });
+        }
       }
     }
     // Mais de um documento com especificações: confere se eles dizem a mesma coisa.
@@ -568,30 +615,56 @@ export function criarEtapas({ repo, roteador, pdfWorker, embedder, config, lerAr
     }
     const pregao = await repo.obter('pregoes', proposta.pregao_id);
     const opcoesRegra = { ausenciaReprova: pregao?.ausencia_reprova ?? config.ausenciaReprova };
-    const blocos = fatiarTexto(paginas.map((p) => `[página ${p.pagina}]\n${p.texto}`).join('\n\n'), LIMITE_PROPOSTA);
-    const ids = new Set(exigencias.map((r) => r.id));
+    // Só as páginas com sinais de habilitação (certidões, atestados, balanço, declarações) vão para a IA,
+    // sem cabeçalho/rodapé repetidos. Catálogos e fichas técnicas ficam de fora.
+    const relevantes = config.habilitacaoSoPaginasRelevantes ? paginasDeHabilitacao(paginas, exigencias.map((r) => r.origem?.trecho || '')) : paginas;
+    const enxutas = limparRepeticoes(relevantes).paginas;
+    const blocos = fatiarTexto(enxutas.map((p) => `[página ${p.pagina}]\n${p.texto}`).join('\n\n'), LIMITE_PROPOSTA);
     const ORDEM = { 'ATENDE': 4, 'NÃO ATENDE': 3, 'VAGO': 2, 'NÃO COMPROVADO': 1 };
     const melhor = { principal: {}, segunda: {} };
-    for (const [b, bloco] of blocos.entries()) {
-      await progresso(10 + (80 * b) / blocos.length, `IA procurando ${exigencias.length} exigências de habilitação (parte ${b + 1} de ${blocos.length})`);
-      const montar = async ({ nuvem }) => ({
-        mascarado: nuvem,
-        mensagens: msgs(PROMPTS.e6b, { exigencias: exigencias.map((r) => ({ requisito_id: r.id, exigencia: r.origem?.trecho })), documento: nuvem ? mascarar(bloco) : bloco }),
-      });
-      const chamar = (rota, nome, alvo) => roteador.executar({ tarefa: nome, pregaoId: proposta.pregao_id, rota, dados: 'proposta', montar, validar: (j) => validarE6(j, ids) })
-        .then((r) => {
-          for (const a of r.json.avaliacoes) {
-            const atual = melhor[alvo][a.requisito_id];
-            if (!atual || (ORDEM[a.status] ?? 0) > (ORDEM[atual.status] ?? 0)) melhor[alvo][a.requisito_id] = { ...a, alias: r.alias };
-          }
-        })
-        .catch((erro) => console.warn(`[habilitação] ${nome}:`, erro.message));
-      await Promise.all([chamar(config.rotas.e6_texto_livre, 'e6b_habilitacao', 'principal'), chamar(config.rotas.e6_segunda, 'e6b_habilitacao_2a', 'segunda')]);
+    const usadoPor = { principal: null, segunda: null };
+    const rodada = async (lista, rotas) => {
+      const ids = new Set(lista.map((r) => r.id));
+      for (const [b, bloco] of blocos.entries()) {
+        await progresso(10 + (80 * b) / blocos.length, `IA procurando ${lista.length} exigência(s) de habilitação em ${relevantes.length} de ${paginas.length} página(s) (parte ${b + 1} de ${blocos.length})`);
+        const montar = async ({ nuvem }) => ({
+          mascarado: nuvem,
+          mensagens: msgs(PROMPTS.e6b, { exigencias: lista.map((r) => ({ requisito_id: r.id, exigencia: r.origem?.trecho })), documento: nuvem ? mascarar(bloco) : bloco }),
+        });
+        const chamar = (rota, nome, alvo) => roteador.executar({ tarefa: nome, pregaoId: proposta.pregao_id, rota, dados: 'proposta', montar, validar: (j) => validarE6(j, ids) })
+          .then((r) => {
+            usadoPor[alvo] = usadoPor[alvo] || r.alias;
+            for (const a of r.json.avaliacoes) {
+              const atual = melhor[alvo][a.requisito_id];
+              if (!atual || (ORDEM[a.status] ?? 0) > (ORDEM[atual.status] ?? 0)) melhor[alvo][a.requisito_id] = { ...a, alias: r.alias };
+            }
+          })
+          .catch((erro) => console.warn(`[habilitação] ${nome}:`, erro.message));
+        await Promise.all(rotas.map(([rota, nome, alvo]) => chamar(rota, nome, alvo)));
+      }
+    };
+    if (config.e6Modo === 'sempre') {
+      await rodada(exigencias, [[config.rotas.e6_texto_livre, 'e6b_habilitacao', 'principal'], [config.rotas.e6_segunda, 'e6b_habilitacao_2a', 'segunda']]);
+    } else {
+      // Modo econômico: a triagem procura tudo; a IA forte só confere as exigências que não saíram ATENDE.
+      await rodada(exigencias, [[config.rotas.e6_triagem, 'e6b_habilitacao_triagem', 'segunda']]);
+      const triagem = usadoPor.segunda ? { alias: usadoPor.segunda, porId: melhor.segunda } : null;
+      const ids = new Set(paraConfirmar(exigencias.map((r) => r.id), triagem, aliasesDaRota(config.rotas.e6_texto_livre)[0]));
+      const conferir = exigencias.filter((r) => ids.has(r.id));
+      if (conferir.length) await rodada(conferir, [[config.rotas.e6_texto_livre, 'e6b_habilitacao_confirmacao', 'principal']]);
+      // Sem confirmação (deu ATENDE na triagem, ou a mesma IA fez as duas), vale a triagem sozinha.
+      for (const r of exigencias) {
+        const confirmado = melhor.principal[r.id];
+        if (!confirmado || confirmado.alias === melhor.segunda[r.id]?.alias) {
+          melhor.principal[r.id] = confirmado || melhor.segunda[r.id];
+          delete melhor.segunda[r.id];
+        }
+      }
     }
     await progresso(92, 'Gravando o resultado da habilitação');
     for (const r of exigencias) {
       const p = melhor.principal[r.id]; const s2 = melhor.segunda[r.id];
-      const c = combinarPareceres(p, s2, opcoesRegra);
+      const c = combinarPareceres(p, s2, { ...opcoesRegra, nomes: [p?.alias, s2?.alias] });
       await repo.upsert('avaliacoes', ['requisito_id', 'item_proposta_id'], {
         pregao_id: proposta.pregao_id, requisito_id: r.id, item_proposta_id: primeiroItem.id, status: c.status, justificativa: c.justificativa,
         metodo: 'ia', aliases: [p?.alias, s2?.alias].filter(Boolean), concordancia_ias: c.concordancia_ias ?? null, evidencia: null,

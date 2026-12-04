@@ -61,6 +61,10 @@
 .checklist { table-layout: fixed; min-width: 900px; }
 .checklist th:nth-child(1) { width: 25%; } .checklist th:nth-child(2) { width: 21%; }
 .checklist th:nth-child(3) { width: 19%; } .checklist th:nth-child(4) { width: 23%; } .checklist th:nth-child(5) { width: 12%; }
+/* Com a caixa de seleção na frente (revisão em lote), são 6 colunas: as larguras acima não servem. */
+.checklist.com-selecao th:nth-child(1) { width: 40px; } .checklist.com-selecao th:nth-child(2) { width: 24%; }
+.checklist.com-selecao th:nth-child(3) { width: 20%; } .checklist.com-selecao th:nth-child(4) { width: 16%; }
+.checklist.com-selecao th:nth-child(5) { width: 22%; } .checklist.com-selecao th:nth-child(6) { width: 14%; }
 .checklist td { overflow-wrap: anywhere; }
 .metodo { color: var(--texto-suave); }
 .revisao { min-width: 130px; }
