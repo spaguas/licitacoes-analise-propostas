@@ -1,0 +1,120 @@
+{
+ "id": "H02",
+ "titulo": "Hierarquia grupo/item e TR que omite o grupo",
+ "rf": [
+  "RF-04",
+  "RF-07"
+ ],
+ "objetivo": "Item 1 existe no Grupo 1 e no Grupo 2. O TR descreve o Item 2 do Grupo 2 sem citar o grupo; só existe um Item 2, então é conciliado.",
+ "extracao_id": "h02",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": "1",
+   "nome": "Switch gerenciável 24 portas",
+   "documento": "EDITAL",
+   "pagina": 20,
+   "trecho": "Switch gerenciável 24 portas"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": "2",
+   "nome": "Access point Wi-Fi 6",
+   "documento": "EDITAL",
+   "pagina": 20,
+   "trecho": "Access point Wi-Fi 6"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "2",
+   "lote": "2",
+   "nome": "Controladora de rede sem fio",
+   "documento": "EDITAL",
+   "pagina": 20,
+   "trecho": "Controladora de rede sem fio"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": "1",
+   "nome": "Switch gerenciável 24 portas",
+   "documento": "TR",
+   "pagina": 3,
+   "trecho": "Switch gerenciável 24 portas"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "2",
+   "lote": null,
+   "nome": "Controladora de rede sem fio",
+   "documento": "TR",
+   "pagina": 9,
+   "trecho": "Controladora de rede sem fio"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Mínimo de 4 portas SFP+",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Mínimo de 4 portas SFP+"
+   },
+   "item_ref": {
+    "numero": "1",
+    "lote": "1"
+   }
+  },
+  {
+   "texto": "Suporte a 200 access points",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 9,
+    "trecho": "Suporte a 200 access points"
+   },
+   "item_ref": {
+    "numero": "2",
+    "lote": "2"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     "1",
+     "1",
+     "CONCILIADO"
+    ],
+    [
+     "2",
+     "1",
+     "CONCILIADO"
+    ],
+    [
+     "2",
+     "2",
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": []
+  },
+  "requisitos": {
+   "aceitos": 2,
+   "rejeitados": [],
+   "validados": 2,
+   "rotulos": [
+    "Grupo 1 · Item 1 · Switch gerenciável 24 portas",
+    "Grupo 2 · Item 2 · Controladora de rede sem fio"
+   ]
+  },
+  "para_analise_final": 2
+ }
+}

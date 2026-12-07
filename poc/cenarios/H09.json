@@ -1,0 +1,84 @@
+{
+ "id": "H09",
+ "titulo": "Documentos do fornecedor e numeração escrita pelo fornecedor",
+ "rf": [
+  "RF-14",
+  "RF-15"
+ ],
+ "objetivo": "O fornecedor tenta vincular um catálogo técnico a um item de outra licitação e escreve \"Item 3\" para o item 003. Só objetos do catálogo são aceitos; \"Item 3\" vira sugestão, não vínculo.",
+ "extracao_id": "h09",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "003",
+   "lote": "02",
+   "nome": "Nobreak 3 kVA",
+   "documento": "EDITAL",
+   "pagina": 25,
+   "trecho": "Nobreak 3 kVA"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "004",
+   "lote": "02",
+   "nome": "Estabilizador 1 kVA",
+   "documento": "EDITAL",
+   "pagina": 25,
+   "trecho": "Estabilizador 1 kVA"
+  }
+ ],
+ "fornecedor": {
+  "documento_id": "proposta-empresa-x.pdf",
+  "cnpj": "00.000.000/0001-91",
+  "item_refs": [
+   {
+    "numero": "003"
+   }
+  ],
+  "item_ids_literais": [
+   "it_de_outra_licitacao"
+  ]
+ },
+ "buscas": [
+  {
+   "texto": "Lote 02 - Item 003",
+   "encontrado_ref": {
+    "numero": "003"
+   },
+   "sugestoes": []
+  },
+  {
+   "texto": "Lote 2 - Item 3",
+   "encontrado_ref": null,
+   "sugestoes": [
+    "Grupo 02 · Item 003 · Nobreak 3 kVA"
+   ]
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     "02",
+     "003",
+     "CONCILIADO"
+    ],
+    [
+     "02",
+     "004",
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": []
+  },
+  "vinculos": {
+   "aceitos": [
+    "Grupo 02 · Item 003 · Nobreak 3 kVA"
+   ],
+   "rejeitados": [
+    "FORA_DO_CATALOGO"
+   ]
+  }
+ }
+}

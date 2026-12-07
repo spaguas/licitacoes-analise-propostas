@@ -1,0 +1,97 @@
+{
+ "id": "H11",
+ "titulo": "Descrição sem número parecida com dois itens: o sistema não escolhe sozinho",
+ "rf": [
+  "RF-07",
+  "RF-10"
+ ],
+ "objetivo": "O TR descreve a cadeira sem número e ela se parece tanto com a cota principal quanto com a reservada. Os três candidatos ficam PENDENTE e os requisitos deles ficam fora da análise até a revisão humana.",
+ "extracao_id": "h11",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Cadeira giratória com braços",
+   "documento": "EDITAL",
+   "pagina": 22,
+   "trecho": "Item 1 - Cadeira giratória com braços (cota principal)"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "2",
+   "lote": null,
+   "nome": "Cadeira giratória com braços",
+   "documento": "EDITAL",
+   "pagina": 22,
+   "trecho": "Item 2 - Cadeira giratória com braços (cota reservada ME/EPP)"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": null,
+   "lote": null,
+   "nome": "Cadeira giratória com braços",
+   "documento": "TR",
+   "pagina": 3,
+   "trecho": "Cadeira giratória com braços"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Regulagem de altura a gás",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Regulagem de altura a gás"
+   },
+   "item_ref": {
+    "numero": null,
+    "nome": "Cadeira giratória com braços"
+   }
+  },
+  {
+   "texto": "Declaração de enquadramento como ME/EPP",
+   "escopo": "PROPOSAL",
+   "categoria": "LEGAL",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 6,
+    "trecho": "Declaração de enquadramento como ME/EPP"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "1",
+     "PENDENTE"
+    ],
+    [
+     null,
+     "2",
+     "PENDENTE"
+    ],
+    [
+     null,
+     null,
+     "PENDENTE"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": [
+    "NOME_AMBIGUO"
+   ]
+  },
+  "requisitos": {
+   "aceitos": 2,
+   "rejeitados": [],
+   "validados": 1
+  },
+  "para_analise_final": 1
+ },
+ "observacao": "Limitação conhecida da POC: as decisões disponíveis são MESCLAR e SEPARAR. Uma descrição do TR que vale para vários itens pede uma terceira decisão (APLICAR A TODOS), prevista no SRS como evolução."
+}

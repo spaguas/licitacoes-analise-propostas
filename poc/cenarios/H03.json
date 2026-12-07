@@ -1,0 +1,126 @@
+{
+ "id": "H03",
+ "titulo": "Conjunto com componentes",
+ "rf": [
+  "RF-06",
+  "RF-09"
+ ],
+ "objetivo": "Kit de videoconferência com câmera, microfone e controle listados no TR. Componentes e características ficam como requisitos do kit e não viram itens.",
+ "extracao_id": "h03",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Kit de videoconferência para sala de reunião",
+   "documento": "EDITAL",
+   "pagina": 15,
+   "trecho": "Kit de videoconferência para sala de reunião"
+  },
+  {
+   "tipo": "COMPONENTE",
+   "numero": null,
+   "lote": null,
+   "nome": "Câmera PTZ 4K",
+   "documento": "TR",
+   "pagina": 5,
+   "trecho": "Câmera PTZ 4K"
+  },
+  {
+   "tipo": "COMPONENTE",
+   "numero": null,
+   "lote": null,
+   "nome": "Microfone de mesa omnidirecional",
+   "documento": "TR",
+   "pagina": 5,
+   "trecho": "Microfone de mesa omnidirecional"
+  },
+  {
+   "tipo": "COMPONENTE",
+   "numero": null,
+   "lote": null,
+   "nome": "Controle remoto",
+   "documento": "TR",
+   "pagina": 5,
+   "trecho": "Controle remoto"
+  },
+  {
+   "tipo": "CARACTERISTICA",
+   "numero": null,
+   "lote": null,
+   "nome": "Zoom óptico 12x",
+   "documento": "TR",
+   "pagina": 5,
+   "trecho": "Zoom óptico 12x"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Kit de videoconferência para sala de reunião",
+   "documento": "TR",
+   "pagina": 5,
+   "trecho": "Kit de videoconferência para sala de reunião"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Câmera PTZ com resolução 4K",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 5,
+    "trecho": "Câmera PTZ com resolução 4K"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Microfone com captação de 360 graus",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 5,
+    "trecho": "Microfone com captação de 360 graus"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Zoom óptico de 12x",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 5,
+    "trecho": "Zoom óptico de 12x"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "1",
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 4,
+   "conflitos": []
+  },
+  "requisitos": {
+   "aceitos": 3,
+   "rejeitados": [],
+   "validados": 3
+  },
+  "para_analise_final": 3
+ }
+}

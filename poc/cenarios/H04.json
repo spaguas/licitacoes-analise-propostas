@@ -1,0 +1,74 @@
+{
+ "id": "H04",
+ "titulo": "Serviço sem número, identificado pelo nome",
+ "rf": [
+  "RF-05",
+  "RF-07"
+ ],
+ "objetivo": "Contratação de serviço único sem numeração. Edital e TR escrevem o nome com acento e caixa diferentes; o nome normalizado determina a identidade.",
+ "extracao_id": "h04",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": null,
+   "lote": null,
+   "nome": "Serviço de manutenção preventiva e corretiva de ar-condicionado",
+   "documento": "EDITAL",
+   "pagina": 2,
+   "trecho": "Serviço de manutenção preventiva e corretiva de ar-condicionado"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": null,
+   "lote": null,
+   "nome": "SERVICO DE MANUTENCAO PREVENTIVA E CORRETIVA DE AR CONDICIONADO",
+   "documento": "TR",
+   "pagina": 1,
+   "trecho": "SERVICO DE MANUTENCAO PREVENTIVA E CORRETIVA DE AR CONDICIONADO"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Atendimento corretivo em até 24 horas",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 6,
+    "trecho": "Atendimento corretivo em até 24 horas"
+   },
+   "item_ref": {
+    "nome": "Serviço de manutenção preventiva e corretiva de ar-condicionado"
+   }
+  },
+  {
+   "texto": "Registro da empresa no CREA",
+   "escopo": "PROPOSAL",
+   "categoria": "LEGAL",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 9,
+    "trecho": "Registro da empresa no CREA"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     null,
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": []
+  },
+  "requisitos": {
+   "aceitos": 2,
+   "rejeitados": [],
+   "validados": 2
+  },
+  "para_analise_final": 2
+ }
+}

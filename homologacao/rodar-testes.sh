@@ -19,6 +19,9 @@ cd pdf-worker
 python3 -m unittest discover -s testes -v 2>&1 | tee /tmp/pdf.txt
 PDF=${PIPESTATUS[0]}
 cd ..
+echo
+node poc/homologar-poc.js 2>&1 | tee /tmp/poc.txt
+POC=${PIPESTATUS[0]}
 
 # Resumo
 bp=$(grep -Eo '^ℹ pass [0-9]+' /tmp/backend.txt | grep -Eo '[0-9]+' | tail -1)
@@ -30,8 +33,9 @@ echo
 echo "=================== RESUMO ==================="
 echo "Backend:       ${bp:-?} passaram · ${bf:-?} falharam · ${bs:-0} pulados"
 echo "Leitor de PDF: ${pr:-?} executados · $([ "$PDF" = 0 ] && echo 0 || echo '1+') com falha · ${ps:-0} pulados"
+echo "$(grep -E '^POC:' /tmp/poc.txt | tail -1)"
 echo "PDFs reais do Pregão 54 presentes: $COM_PDFS"
-if [ "$BACK" = 0 ] && [ "$PDF" = 0 ]; then
+if [ "$BACK" = 0 ] && [ "$PDF" = 0 ] && [ "$POC" = 0 ]; then
   if [ "$COM_PDFS" = "sim" ]; then echo "RESULTADO: HOMOLOGADO (todos os testes passaram, inclusive com os documentos reais)";
   else echo "RESULTADO: APROVADO SEM OS DOCUMENTOS REAIS (coloque os PDFs em docs/pdfs-de-teste para a homologação completa)"; fi
   exit 0

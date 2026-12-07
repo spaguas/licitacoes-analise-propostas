@@ -8,7 +8,9 @@
     "dev": "node --watch-path=src src/servidor.js",
     "start": "node src/servidor.js",
     "migrar": "node src/db/migrar.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:poc": "node --test testes/catalogo_*.test.js",
+    "homologar:poc": "node ../poc/homologar-poc.js"
   },
   "engines": { "node": ">=20" },
   "dependencies": {

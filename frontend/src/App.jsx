@@ -12,8 +12,9 @@ import { RedefinirSenha } from './paginas/RedefinirSenha.jsx';
 import { Seguranca } from './paginas/Seguranca.jsx';
 import { Ranking } from './paginas/Ranking.jsx';
 import { Analise } from './paginas/Analise.jsx';
+import { Ajuda } from './paginas/Ajuda.jsx';
 
-// Navegação simples pelo endereço (#/pregoes, #/pregoes/<id>, #/pregoes/<id>/ranking, #/ia), sem biblioteca de rotas.
+// Navegação simples pelo endereço (#/pregoes, #/pregoes/<id>, #/pregoes/<id>/ranking, #/ia, #/faq), sem biblioteca de rotas.
 function lerEndereco() {
   const [, a, b, c] = window.location.hash.split('/');
   if (a === 'pregoes' && b && c === 'ranking') return { nome: 'ranking', id: b };
@@ -22,6 +23,7 @@ function lerEndereco() {
   if (a === 'ia') return { nome: 'ia' };
   if (a === 'usuarios') return { nome: 'usuarios' };
   if (a === 'seguranca') return { nome: 'seguranca' };
+  if (a === 'faq' || a === 'ajuda') return { nome: 'ajuda-api' };
   if (a === 'redefinir' && b) return { nome: 'redefinir', token: b };
   return { nome: 'pregoes' };
 }
@@ -49,7 +51,7 @@ export function App() {
   useEffect(() => { api.versao().then((v) => setVersaoApi(v.versao)).catch(() => {}); }, []);
   const sair = useCallback(async () => { await api.sair(); encerrar(); }, [encerrar]);
   const ir = (p) => {
-    window.location.hash = p.nome === 'ranking' ? `/pregoes/${p.id}/ranking` : p.nome === 'analise' ? `/pregoes/${p.id}/analise` : p.nome === 'pregao' ? `/pregoes/${p.id}` : p.nome === 'ia' ? '/ia' : p.nome === 'usuarios' ? '/usuarios' : p.nome === 'seguranca' ? '/seguranca' : '/pregoes';
+    window.location.hash = p.nome === 'ranking' ? `/pregoes/${p.id}/ranking` : p.nome === 'analise' ? `/pregoes/${p.id}/analise` : p.nome === 'pregao' ? `/pregoes/${p.id}` : p.nome === 'ia' ? '/ia' : p.nome === 'usuarios' ? '/usuarios' : p.nome === 'seguranca' ? '/seguranca' : p.nome === 'ajuda-api' ? '/faq' : '/pregoes';
   };
   const admin = sessao?.usuario?.perfil === 'admin';
   const [pendencias, setPendencias] = useState(0);
@@ -82,7 +84,7 @@ export function App() {
   }
   // Usuário da equipe não acessa as páginas de administrador, nem pelo endereço.
   const paginaVisivel = !admin && (pagina.nome === 'ia' || pagina.nome === 'usuarios' || pagina.nome === 'seguranca') ? { nome: 'pregoes' } : pagina;
-  const trilha = paginaVisivel.nome === 'ranking' ? 'RANKING DAS PROPOSTAS' : paginaVisivel.nome === 'analise' ? 'ANÁLISE DA LICITAÇÃO' : paginaVisivel.nome === 'ia' ? 'USO DAS IAS' : paginaVisivel.nome === 'usuarios' ? 'USUÁRIOS' : paginaVisivel.nome === 'seguranca' ? 'SEGURANÇA' : 'ANÁLISE DE PROPOSTAS';
+  const trilha = paginaVisivel.nome === 'ranking' ? 'RANKING DAS PROPOSTAS' : paginaVisivel.nome === 'analise' ? 'ANÁLISE DA LICITAÇÃO' : paginaVisivel.nome === 'ia' ? 'USO DAS IAS' : paginaVisivel.nome === 'usuarios' ? 'USUÁRIOS' : paginaVisivel.nome === 'seguranca' ? 'SEGURANÇA' : paginaVisivel.nome === 'ajuda-api' ? 'FAQ' : 'ANÁLISE DE PROPOSTAS';
   return (
     <div className="aplicacao">
       <BarraLateral pagina={paginaVisivel} ir={ir} pregoes={pregoes} usuario={sessao.usuario} sair={sair} pendencias={pendencias} alertas={alertas} versaoApi={versaoApi} />
@@ -99,6 +101,7 @@ export function App() {
           {paginaVisivel.nome === 'analise' && <Analise id={pagina.id} voltar={() => ir({ nome: 'pregao', id: pagina.id })} />}
           {paginaVisivel.nome === 'ia' && <PainelIA />}
           {paginaVisivel.nome === 'seguranca' && <Seguranca />}
+          {paginaVisivel.nome === 'ajuda-api' && <Ajuda admin={admin} />}
           {paginaVisivel.nome === 'usuarios' && <Usuarios usuarioAtual={sessao.usuario} aoMudarPendencias={setPendencias} />}
         </main>
       </div>

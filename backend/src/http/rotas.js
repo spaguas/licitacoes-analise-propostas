@@ -6,6 +6,7 @@ import { INICIADO_EM, VERSAO } from '../versao.js';
 import { rodarComUsuario } from '../nucleo/contexto.js';
 import { detectarInjecao, inspecionarObjeto, ehVarredura } from '../nucleo/ameacas.js';
 import { NOMES_EVENTO } from '../servicos/seguranca.js';
+import { gerarOpenApi } from './openapi.js';
 
 // Monitor desligado (quando não for passado): não registra nada.
 const SEM_MONITOR = { registrar: async () => {}, ipBloqueado: async () => false, bloquear: async () => {}, podeBloquear: () => false,
@@ -18,7 +19,7 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
   const rota = (metodo, padrao, acesso, funcao) => {
     const nomes = [];
     const re = new RegExp(`^${padrao.replace(/:([a-z_]+)/g, (_, n) => { nomes.push(n); return '([^/]+)'; })}$`);
-    rotas.push({ metodo, re, nomes, acesso, funcao });
+    rotas.push({ metodo, padrao, re, nomes, acesso, funcao });
   };
   // Conferências de acesso (licitante só enxerga os pregões que criou)
   const pregao = (usuario, id) => app.exigirPregao(usuario, id);
@@ -140,6 +141,11 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
   rota('GET', '/api/treino.jsonl', 'admin', async () => ({ __arquivo: await app.exportarTreinoJsonl(), tipo: 'application/jsonl; charset=utf-8', nome: 'exemplos_treino.jsonl' }));
   rota('GET', '/api/ia/painel', 'admin', async ({ q }) => app.painelIA(q.get('pregao')));
 
+  // -------------------------------------------------------------- documentação da API (Swagger, na aba API do menu Ajuda › FAQ; só administrador)
+  // Gerada na hora a partir da lista de rotas acima e das descrições de openapi.js: rota nova aparece sozinha.
+  const listaRotas = () => rotas.map(({ metodo, padrao, acesso }) => ({ metodo, padrao, acesso }));
+  rota('GET', '/api/openapi.json', 'admin', async () => gerarOpenApi({ rotas: listaRotas(), versao: VERSAO }));
+
   // -------------------------------------------------------------- registro no monitor de segurança
   const falhasPorIp = new Map(); // força bruta vinda do mesmo IP, mesmo trocando de e-mail
   async function registrarFalha(erro, { url, corpo, usuario, evento, ip }) {
@@ -210,7 +216,7 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
     return Buffer.concat(partes);
   }
 
-  return http.createServer(async (req, res) => {
+  const servidor = http.createServer(async (req, res) => {
     const cors = cabecalhosCors(req);
     // Cabeçalhos de segurança em toda resposta da API
     const seguranca = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' };
@@ -305,4 +311,6 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
       return responder(500, { erro: 'Erro interno. Veja o terminal da API.' });
     }
   });
+  servidor.listaRotas = listaRotas; // usado pelo teste openapi.test.js
+  return servidor;
 }

@@ -1,0 +1,109 @@
+{
+ "id": "H05",
+ "titulo": "Cota principal e cota reservada (ME/EPP)",
+ "rf": [
+  "RF-07"
+ ],
+ "objetivo": "Mesmo objeto em dois itens do mesmo edital (cota principal e cota reservada). São itens distintos e não podem virar pendência.",
+ "extracao_id": "h05",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Cadeira giratória com braços",
+   "documento": "EDITAL",
+   "pagina": 22,
+   "trecho": "Item 1 - Cadeira giratória com braços (cota principal)"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "2",
+   "lote": null,
+   "nome": "Cadeira giratória com braços",
+   "documento": "EDITAL",
+   "pagina": 22,
+   "trecho": "Item 2 - Cadeira giratória com braços (cota reservada ME/EPP)"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Cadeira giratória com braços",
+   "documento": "TR",
+   "pagina": 3,
+   "trecho": "Itens 1 e 2 - Cadeira giratória com braços"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "2",
+   "lote": null,
+   "nome": "Cadeira giratória com braços",
+   "documento": "TR",
+   "pagina": 3,
+   "trecho": "Itens 1 e 2 - Cadeira giratória com braços"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Regulagem de altura a gás",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Regulagem de altura a gás"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Regulagem de altura a gás",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Regulagem de altura a gás"
+   },
+   "item_ref": {
+    "numero": "2"
+   }
+  },
+  {
+   "texto": "Declaração de enquadramento como ME/EPP para a cota reservada",
+   "escopo": "PROPOSAL",
+   "categoria": "LEGAL",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 6,
+    "trecho": "Declaração de enquadramento como ME/EPP"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "1",
+     "CONCILIADO"
+    ],
+    [
+     null,
+     "2",
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": []
+  },
+  "requisitos": {
+   "aceitos": 3,
+   "rejeitados": [],
+   "validados": 3
+  },
+  "para_analise_final": 3
+ }
+}

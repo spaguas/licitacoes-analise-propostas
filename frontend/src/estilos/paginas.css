@@ -258,3 +258,32 @@
 .seletor-itens-painel li span { display: grid; gap: 2px; }
 .seletor-itens-painel li small { color: var(--texto-suave); }
 .seletor-itens-acoes { display: flex; gap: 16px; }
+
+/* Ajuda › FAQ: perguntas frequentes (todos) e aba API (Swagger), só administrador. */
+.ajuda-pagina { display: grid; gap: 18px; }
+.faq { display: grid; gap: 16px; }
+.faq-busca { max-width: 560px; }
+.faq-grupo { gap: 4px; }
+.faq-item { border-top: 1px solid var(--linha); }
+.faq-item summary { padding: 12px 0; cursor: pointer; font-weight: 700; color: var(--marinho-900); }
+.faq-item summary:hover { color: var(--petroleo); }
+.faq-resposta { display: grid; gap: 10px; padding: 0 0 16px 18px; max-width: 900px; }
+.faq-resposta ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+/* O Swagger fica num Shadow DOM, com o estilo próprio dele. */
+.doc-api { display: grid; gap: 18px; }
+.doc-api-barra { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.doc-api-barra .ajuda { max-width: 760px; }
+.doc-api code { font-family: Consolas, 'Courier New', monospace; font-size: 15px; }
+.doc-api-swagger { display: block; padding: 8px 20px 20px; min-height: 240px; }
+.doc-api-lista { display: grid; gap: 16px; }
+.doc-api-rota { border-top: 1px solid var(--linha); }
+.doc-api-rota summary { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; flex-wrap: wrap; }
+.doc-api-rota summary code { font-weight: 700; color: var(--marinho-900); }
+.doc-api-resumo { color: var(--texto-suave); }
+.doc-api-detalhe { display: grid; gap: 8px; padding: 0 0 14px 76px; }
+.doc-api-metodo { min-width: 64px; text-align: center; border-radius: 4px; padding: 2px 8px; font-size: 14px; font-weight: 700; color: #fff; }
+.doc-api-get { background: #1d5fa8; }
+.doc-api-post { background: #1e7a46; }
+.doc-api-patch, .doc-api-put { background: #9a5b00; }
+.doc-api-delete { background: #b42318; }

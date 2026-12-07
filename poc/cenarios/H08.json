@@ -1,0 +1,116 @@
+{
+ "id": "H08",
+ "titulo": "Respostas inválidas da IA",
+ "rf": [
+  "RF-08",
+  "RF-09"
+ ],
+ "objetivo": "A IA inventa um item_id, coloca item_id em obrigação geral, esquece a evidência e escreve o próprio rótulo. Nada disso pode entrar.",
+ "extracao_id": "h08",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Desktop básico",
+   "documento": "EDITAL",
+   "pagina": 19,
+   "trecho": "Desktop básico"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Desktop básico",
+   "documento": "TR",
+   "pagina": 3,
+   "trecho": "Desktop básico"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Processador com 4 núcleos",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Processador com 4 núcleos"
+   },
+   "item_ref": {
+    "numero": "1"
+   },
+   "numero_item": "01",
+   "nome_item": "Computador gamer"
+  },
+  {
+   "texto": "Memória de 8 GB",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Memória de 8 GB"
+   },
+   "item_id": "it_inventado"
+  },
+  {
+   "texto": "Validade da proposta de 60 dias",
+   "escopo": "PROPOSAL",
+   "categoria": "ADMINISTRATIVA",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 8,
+    "trecho": "Validade da proposta de 60 dias"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Garantia de 36 meses",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Prazo de entrega de 30 dias",
+   "escopo": "LOTE",
+   "categoria": "ADMINISTRATIVA",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 8,
+    "trecho": "Prazo de entrega de 30 dias"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "1",
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": []
+  },
+  "requisitos": {
+   "aceitos": 1,
+   "rejeitados": [
+    "ITEM_ID_FORA_DO_CATALOGO",
+    "PROPOSAL_COM_ITEM_ID",
+    "SEM_EVIDENCIA",
+    "ESCOPO_INVALIDO"
+   ],
+   "validados": 1,
+   "rotulos": [
+    "Item 1 · Desktop básico"
+   ]
+  },
+  "para_analise_final": 1
+ }
+}

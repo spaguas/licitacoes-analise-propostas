@@ -1,0 +1,138 @@
+{
+ "id": "H06",
+ "titulo": "Numeração divergente entre edital e TR, resolvida por revisão (MESCLAR)",
+ "rf": [
+  "RF-07",
+  "RF-10",
+  "RF-11"
+ ],
+ "objetivo": "O edital chama a mesa de Item 7 e o TR de Item 8. O sistema mantém os dois candidatos como PENDENTE, segura os requisitos fora da análise e libera depois que a pessoa responsável mescla.",
+ "extracao_id": "h06",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "6",
+   "lote": null,
+   "nome": "Armário de aço com 2 portas",
+   "documento": "EDITAL",
+   "pagina": 30,
+   "trecho": "Armário de aço com 2 portas"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "7",
+   "lote": null,
+   "nome": "Mesa de reunião redonda",
+   "documento": "EDITAL",
+   "pagina": 30,
+   "trecho": "Mesa de reunião redonda"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "6",
+   "lote": null,
+   "nome": "Armário de aço com 2 portas",
+   "documento": "TR",
+   "pagina": 11,
+   "trecho": "Armário de aço com 2 portas"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "8",
+   "lote": null,
+   "nome": "Mesa de reunião redonda",
+   "documento": "TR",
+   "pagina": 12,
+   "trecho": "Mesa de reunião redonda"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Tampo em MDF de 25 mm",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 12,
+    "trecho": "Tampo em MDF de 25 mm"
+   },
+   "item_ref": {
+    "numero": "8"
+   }
+  },
+  {
+   "texto": "Pintura epóxi a pó",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 11,
+    "trecho": "Pintura epóxi a pó"
+   },
+   "item_ref": {
+    "numero": "6"
+   }
+  }
+ ],
+ "revisoes": [
+  {
+   "motivo": "NUMERACAO_DIVERGENTE",
+   "decisao": "MESCLAR",
+   "manter_ref": {
+    "numero": "7"
+   },
+   "usuario": "homologacao",
+   "justificativa": "A planilha de itens do edital é a numeração oficial; o TR repetiu a mesa com número errado."
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "6",
+     "CONCILIADO"
+    ],
+    [
+     null,
+     "7",
+     "PENDENTE"
+    ],
+    [
+     null,
+     "8",
+     "PENDENTE"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": [
+    "NUMERACAO_DIVERGENTE"
+   ]
+  },
+  "requisitos": {
+   "aceitos": 2,
+   "rejeitados": [],
+   "validados": 1
+  },
+  "catalogo_final": {
+   "itens": [
+    [
+     null,
+     "6",
+     "CONCILIADO"
+    ],
+    [
+     null,
+     "7",
+     "CONCILIADO"
+    ]
+   ],
+   "pendentes": 0
+  },
+  "para_analise_final": 2,
+  "rotulos_finais": [
+   "Item 7 · Mesa de reunião redonda",
+   "Item 6 · Armário de aço com 2 portas"
+  ]
+ }
+}

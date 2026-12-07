@@ -1,0 +1,105 @@
+{
+ "id": "H01",
+ "titulo": "Numeração com zeros à esquerda",
+ "rf": [
+  "RF-03",
+  "RF-04",
+  "RF-08"
+ ],
+ "objetivo": "Edital com itens 003 e 3 (objetos diferentes). O sistema não pode juntar os dois nem trocar um pelo outro.",
+ "extracao_id": "h01",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "003",
+   "lote": null,
+   "nome": "Notebook corporativo 14 polegadas",
+   "documento": "EDITAL",
+   "pagina": 18,
+   "trecho": "Item 003 - Notebook corporativo 14 polegadas"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "3",
+   "lote": null,
+   "nome": "Monitor LED 24 polegadas",
+   "documento": "EDITAL",
+   "pagina": 18,
+   "trecho": "Item 3 - Monitor LED 24 polegadas"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "003",
+   "lote": null,
+   "nome": "Notebook Corporativo 14\"",
+   "documento": "TR",
+   "pagina": 4,
+   "trecho": "Notebook Corporativo 14\""
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "3",
+   "lote": null,
+   "nome": "Monitor LED de 24 polegadas",
+   "documento": "TR",
+   "pagina": 7,
+   "trecho": "Monitor LED de 24 polegadas"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Memória RAM mínima de 16 GB",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 4,
+    "trecho": "Memória RAM mínima de 16 GB"
+   },
+   "item_ref": {
+    "numero": "003"
+   }
+  },
+  {
+   "texto": "Resolução mínima Full HD",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 7,
+    "trecho": "Resolução mínima Full HD"
+   },
+   "item_ref": {
+    "numero": "3"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "003",
+     "CONCILIADO"
+    ],
+    [
+     null,
+     "3",
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": []
+  },
+  "requisitos": {
+   "aceitos": 2,
+   "rejeitados": [],
+   "validados": 2,
+   "rotulos": [
+    "Item 003 · Notebook corporativo 14 polegadas",
+    "Item 3 · Monitor LED 24 polegadas"
+   ]
+  },
+  "para_analise_final": 2
+ }
+}

@@ -14,6 +14,9 @@ export function definirSessao(novoToken, callbackExpirou) {
   if (callbackExpirou) aoExpirar = callbackExpirou;
 }
 
+// Token da sessão atual (a página do Swagger usa para as chamadas de teste).
+export const tokenAtual = () => token;
+
 // Token guardado de antes do F5 (ou null).
 export const sessaoGuardada = () => lerGuardado();
 
@@ -118,6 +121,7 @@ export const api = {
   // Interrompe o processamento do pregão (o que já terminou fica gravado).
   eu: () => chamar('/eu'),
   versao: () => chamar('/versao'),
+  openapi: () => chamar('/openapi.json'),
   historico: (pregaoId) => chamar(`/pregoes/${pregaoId}/historico`),
   revisarLote: (pregaoId, ids, status, parecer) => chamar(`/pregoes/${pregaoId}/avaliacoes/revisar-lote`, { metodo: 'POST', corpo: { ids, status, parecer } }),
   analise: (pregaoId) => chamar(`/pregoes/${pregaoId}/analise`),

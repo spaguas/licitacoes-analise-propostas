@@ -52,6 +52,13 @@ export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 
           </li>
         ))}
       </ul>
+      {/* Ajuda fica por último no menu, logo acima do perfil */}
+      <p className="lateral-rotulo">Ajuda</p>
+      <nav className="lateral-nav" aria-label="Ajuda">
+        <button type="button" className={pagina.nome === 'ajuda-api' ? 'ativo' : ''} onClick={() => ir({ nome: 'ajuda-api' })}>
+          <Icone nome="ajuda" /><span>FAQ</span>
+        </button>
+      </nav>
       <div className="lateral-rodape">
         <div className="perfil">
           <span className="avatar" aria-hidden="true">{(usuario?.nome || '?').split(' ').map((n) => n[0]).slice(0, 2).join('')}</span>

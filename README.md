@@ -427,7 +427,7 @@ O botão **Histórico**, no topo da licitação, mostra quem fez o quê e quando
 
 | Perfil | O que vê e faz |
 |---|---|
-| **Administrador** | Todas as licitações (com "Criado por"), o menu **Uso das IAs** e o menu **Usuários** |
+| **Administrador** | Todas as licitações (com "Criado por"), os menus **Uso das IAs**, **Usuários** e **Segurança**, e a aba **API (Swagger)** do FAQ |
 | **Equipe** | Todas as licitações, com as quatro etapas completas; exclui só as que criou. (O nome não é "Licitante" porque, pela Lei 14.133, licitante é a empresa que disputa.) |
 
 No menu **Usuários** (só administrador):
@@ -470,6 +470,17 @@ Painel no estilo do Wordfence, no menu **Segurança** (o número vermelho no men
 **Bloqueio automático:** 3 eventos graves do mesmo IP em 15 minutos (ou 10 senhas erradas) bloqueiam o IP por 1 hora. O **acesso local** (o computador onde o sistema roda) **nunca** é bloqueado automaticamente. Com o e-mail configurado, o administrador recebe um alerta (no máximo 1 por tipo a cada 30 min).
 
 **Senhas nunca são gravadas no registro:** numa tentativa de injeção no campo de senha, aparece só o tipo do ataque. Os eventos ficam guardados por 90 dias.
+
+### Ajuda › FAQ
+
+Último item do menu, para todos os perfis. Reúne as **perguntas frequentes** sobre o uso do sistema, na ordem das etapas da licitação, com um campo para procurar por palavra. As perguntas ficam em `frontend/src/faq.js`: quando uma regra desta seção 5 mudar, atualize o FAQ junto.
+
+O administrador vê também a aba **API (Swagger)**: as rotas da API agrupadas por assunto, com os campos de cada pedido e de cada resposta, e o botão **Try it out › Execute** para testar cada rota com a própria sessão.
+
+- As chamadas mexem nos **dados de verdade**. Para testar à vontade, use o ambiente de homologação.
+- **Baixar openapi.json** gera o arquivo para importar no Postman, no Insomnia ou num gerador de cliente.
+- **Ver lista simples** mostra as rotas sem o Swagger (também aparece sozinha se o Swagger não abrir).
+- O documento é montado na hora pela API (`GET /api/openapi.json`, só administrador), então sempre corresponde à versão no ar. Rota nova precisa ser descrita em `backend/src/http/openapi.js`: o teste `openapi.test.js` falha se faltar.
 
 ### Significado dos status
 
@@ -770,6 +781,7 @@ $env:PDFS_DIR = "C:\caminho\para\os\pdfs"; python -m unittest discover -s testes
 
 - **Telas:** React 18 + Vite, JavaScript e CSS puro
 - **API:** Node.js 20 (sem frameworks; só o pacote `pg`)
+- **Documentação da API:** OpenAPI 3 gerado pela própria API e mostrado com o Swagger UI (`swagger-ui-dist`)
 - **Leitura de PDF:** Python 3.12 com MarkItDown, pdfplumber e Tesseract (OCR)
 - **Banco:** PostgreSQL 16 · **IAs:** New API (GPT, DeepSeek, Gemini e embeddings da OpenAI); Ollama opcional
 

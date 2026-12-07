@@ -1,0 +1,177 @@
+{
+ "id": "H10",
+ "titulo": "Escopo e categoria independentes",
+ "rf": [
+  "RF-09",
+  "RF-10"
+ ],
+ "objetivo": "Obrigações gerais (PROPOSAL) e requisitos de item (ITEM) em todas as categorias. A categoria não muda o escopo.",
+ "extracao_id": "h10",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Licença de software de backup",
+   "documento": "EDITAL",
+   "pagina": 12,
+   "trecho": "Licença de software de backup"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": null,
+   "lote": null,
+   "nome": "Licença de software de backup",
+   "documento": "TR",
+   "pagina": 2,
+   "trecho": "Licença de software de backup"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Garantia de proposta de 1% do valor estimado",
+   "escopo": "PROPOSAL",
+   "categoria": "FINANCEIRA",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 10,
+    "trecho": "Garantia de proposta de 1% do valor estimado"
+   }
+  },
+  {
+   "texto": "Declaração de cumprimento do art. 7º, XXXIII, da Constituição",
+   "escopo": "PROPOSAL",
+   "categoria": "LEGAL",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 11,
+    "trecho": "Declaração de cumprimento do art. 7º, XXXIII, da Constituição"
+   }
+  },
+  {
+   "texto": "Indicar marca e modelo na proposta",
+   "escopo": "PROPOSAL",
+   "categoria": "ADMINISTRATIVA",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 9,
+    "trecho": "Indicar marca e modelo na proposta"
+   }
+  },
+  {
+   "texto": "Backup incremental",
+   "escopo": "PROPOSAL",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 2,
+    "trecho": "Backup incremental"
+   }
+  },
+  {
+   "texto": "Licença perpétua com suporte de 12 meses",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 2,
+    "trecho": "Licença perpétua com suporte de 12 meses"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Carta do fabricante autorizando a revenda",
+   "escopo": "ITEM",
+   "categoria": "LEGAL",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Carta do fabricante autorizando a revenda"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Preço unitário não superior ao estimado",
+   "escopo": "ITEM",
+   "categoria": "FINANCEIRA",
+   "evidencia": {
+    "documento": "EDITAL",
+    "pagina": 12,
+    "trecho": "Preço unitário não superior ao estimado"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  },
+  {
+   "texto": "Catálogo do fabricante em português",
+   "escopo": "ITEM",
+   "categoria": "ADMINISTRATIVA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 3,
+    "trecho": "Catálogo do fabricante em português"
+   },
+   "item_ref": {
+    "numero": "1"
+   }
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "1",
+     "CONCILIADO"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": []
+  },
+  "requisitos": {
+   "aceitos": 8,
+   "rejeitados": [],
+   "validados": 8,
+   "escopo_categoria": [
+    [
+     "PROPOSAL",
+     "FINANCEIRA"
+    ],
+    [
+     "PROPOSAL",
+     "LEGAL"
+    ],
+    [
+     "PROPOSAL",
+     "ADMINISTRATIVA"
+    ],
+    [
+     "PROPOSAL",
+     "TECNICA"
+    ],
+    [
+     "ITEM",
+     "TECNICA"
+    ],
+    [
+     "ITEM",
+     "LEGAL"
+    ],
+    [
+     "ITEM",
+     "FINANCEIRA"
+    ],
+    [
+     "ITEM",
+     "ADMINISTRATIVA"
+    ]
+   ]
+  },
+  "para_analise_final": 8
+ }
+}

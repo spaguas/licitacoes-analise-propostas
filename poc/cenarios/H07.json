@@ -1,0 +1,137 @@
+{
+ "id": "H07",
+ "titulo": "Mesmo número com objetos diferentes, resolvido por revisão (SEPARAR)",
+ "rf": [
+  "RF-07",
+  "RF-11"
+ ],
+ "objetivo": "Edital e TR usam o número 2 para objetos diferentes. Os candidatos ficam separados por catalog_id e PENDENTE; a revisão separa e mantém os dois.",
+ "extracao_id": "h07",
+ "linhas": [
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Impressora multifuncional laser",
+   "documento": "EDITAL",
+   "pagina": 14,
+   "trecho": "Impressora multifuncional laser"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "2",
+   "lote": null,
+   "nome": "Scanner de mesa",
+   "documento": "EDITAL",
+   "pagina": 14,
+   "trecho": "Scanner de mesa"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "1",
+   "lote": null,
+   "nome": "Impressora multifuncional laser",
+   "documento": "TR",
+   "pagina": 2,
+   "trecho": "Impressora multifuncional laser"
+  },
+  {
+   "tipo": "AQUISICAO",
+   "numero": "2",
+   "lote": null,
+   "nome": "Toner para impressora",
+   "documento": "TR",
+   "pagina": 6,
+   "trecho": "Toner para impressora"
+  }
+ ],
+ "requisitos": [
+  {
+   "texto": "Digitalização de 40 páginas por minuto",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 6,
+    "trecho": "Digitalização de 40 páginas por minuto"
+   },
+   "item_ref": {
+    "numero": "2",
+    "nome": "Scanner de mesa"
+   }
+  },
+  {
+   "texto": "Rendimento de 10 mil páginas",
+   "escopo": "ITEM",
+   "categoria": "TECNICA",
+   "evidencia": {
+    "documento": "TR",
+    "pagina": 6,
+    "trecho": "Rendimento de 10 mil páginas"
+   },
+   "item_ref": {
+    "numero": "2",
+    "nome": "Toner para impressora"
+   }
+  }
+ ],
+ "revisoes": [
+  {
+   "motivo": "MESMO_NUMERO_NOMES_DIFERENTES",
+   "decisao": "SEPARAR",
+   "usuario": "homologacao",
+   "justificativa": "O TR numerou o toner como item 2 por engano; scanner e toner são objetos diferentes e ficam separados até a errata."
+  }
+ ],
+ "esperado": {
+  "catalogo_inicial": {
+   "itens": [
+    [
+     null,
+     "1",
+     "CONCILIADO"
+    ],
+    [
+     null,
+     "2",
+     "PENDENTE"
+    ],
+    [
+     null,
+     "2",
+     "PENDENTE"
+    ]
+   ],
+   "ignoradas": 0,
+   "conflitos": [
+    "MESMO_NUMERO_NOMES_DIFERENTES"
+   ]
+  },
+  "requisitos": {
+   "aceitos": 2,
+   "rejeitados": [],
+   "validados": 0
+  },
+  "catalogo_final": {
+   "itens": [
+    [
+     null,
+     "1",
+     "CONCILIADO"
+    ],
+    [
+     null,
+     "2",
+     "CONCILIADO"
+    ],
+    [
+     null,
+     "2",
+     "CONCILIADO"
+    ]
+   ],
+   "pendentes": 0
+  },
+  "para_analise_final": 2
+ }
+}
