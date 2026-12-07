@@ -38,6 +38,9 @@ export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 
             <button type="button" className={pagina.nome === 'seguranca' ? 'ativo' : ''} onClick={() => ir({ nome: 'seguranca' })}>
               <Icone nome="escudo" /><span>Segurança</span>{alertas > 0 && <em className="contador-alertas" title={`${alertas} evento(s) grave(s) nas últimas 24 h`}>{alertas}</em>}
             </button>
+            <button type="button" className={pagina.nome === 'api' ? 'ativo' : ''} onClick={() => ir({ nome: 'api' })}>
+              <Icone nome="codigo" /><span>API (Swagger)</span>
+            </button>
           </>
         )}
       </nav>
@@ -55,7 +58,7 @@ export function BarraLateral({ pagina, ir, pregoes, usuario, sair, pendencias = 
       {/* Ajuda fica por último no menu, logo acima do perfil */}
       <p className="lateral-rotulo">Ajuda</p>
       <nav className="lateral-nav" aria-label="Ajuda">
-        <button type="button" className={pagina.nome === 'ajuda-api' ? 'ativo' : ''} onClick={() => ir({ nome: 'ajuda-api' })}>
+        <button type="button" className={pagina.nome === 'faq' ? 'ativo' : ''} onClick={() => ir({ nome: 'faq' })}>
           <Icone nome="ajuda" /><span>FAQ</span>
         </button>
       </nav>

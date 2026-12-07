@@ -1,4 +1,4 @@
-// Documentação da API no padrão OpenAPI 3, servida em GET /api/openapi.json e mostrada pelo Swagger na aba API do menu Ajuda › FAQ (só administrador).
+// Documentação da API no padrão OpenAPI 3, servida em GET /api/openapi.json e mostrada pelo Swagger no menu API (Swagger) do sistema (só administrador).
 // A lista de rotas vem do próprio rotas.js: aqui fica só a descrição de cada uma. O teste openapi.test.js
 // falha se uma rota nova não for descrita aqui (ou se sobrar descrição de rota que não existe mais).
 import { ESQUEMAS_TABELAS } from './openapi-esquemas.js';
@@ -375,7 +375,7 @@ export function gerarOpenApi({ rotas, versao }) {
       version: versao,
       description: [
         'API usada pela tela do sistema. Todas as respostas são JSON, menos os arquivos (CSV, PDF, PNG e .doc).',
-        '**Como testar:** abra uma rota, clique em *Try it out*, preencha os campos e clique em *Execute*. Dentro do sistema (menu **Ajuda › FAQ**, aba **API (Swagger)**, só para administrador), as chamadas já usam a sua sessão.',
+        '**Como testar:** abra uma rota, clique em *Try it out*, preencha os campos e clique em *Execute*. Dentro do sistema (menu **API (Swagger)**, só para administrador), as chamadas já usam a sua sessão.',
         'Para entrar com outro usuário, execute **Sessão › POST /api/login**: o token devolvido passa a ser usado nas chamadas seguintes desta página. Também é possível colar um token em **Authorize**.',
         'Erros vêm sempre no formato `{ "erro": "mensagem" }`. Os códigos (`{id}`) são UUID; qualquer outro valor responde 404.',
         '**Cuidado:** as chamadas daqui mexem nos dados de verdade do ambiente aberto. Para testar à vontade, use o ambiente de homologação.',

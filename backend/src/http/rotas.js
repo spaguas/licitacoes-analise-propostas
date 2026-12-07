@@ -141,7 +141,7 @@ export function criarServidorHttp({ app, config, seguranca = SEM_MONITOR }) {
   rota('GET', '/api/treino.jsonl', 'admin', async () => ({ __arquivo: await app.exportarTreinoJsonl(), tipo: 'application/jsonl; charset=utf-8', nome: 'exemplos_treino.jsonl' }));
   rota('GET', '/api/ia/painel', 'admin', async ({ q }) => app.painelIA(q.get('pregao')));
 
-  // -------------------------------------------------------------- documentação da API (Swagger, na aba API do menu Ajuda › FAQ; só administrador)
+  // -------------------------------------------------------------- documentação da API (Swagger, no menu API (Swagger); só administrador)
   // Gerada na hora a partir da lista de rotas acima e das descrições de openapi.js: rota nova aparece sozinha.
   const listaRotas = () => rotas.map(({ metodo, padrao, acesso }) => ({ metodo, padrao, acesso }));
   rota('GET', '/api/openapi.json', 'admin', async () => gerarOpenApi({ rotas: listaRotas(), versao: VERSAO }));

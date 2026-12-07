@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, tokenAtual } from '../api.js';
 import { Aviso, Botao } from '../componentes/Comuns.jsx';
 
-// Aba "API (Swagger)" da página Ajuda › FAQ, só para administrador: a documentação da API dentro do sistema.
+// Menu API (Swagger), só para administrador (fica com Uso das IAs, Usuários e Segurança): a documentação da API dentro do sistema.
 // O documento vem de GET /api/openapi.json (gerado na hora pela API, então sempre corresponde à versão no ar).
 // O Swagger UI (pacote swagger-ui-dist) só é baixado quando esta página abre, e fica dentro de um Shadow DOM:
 // assim o estilo do sistema não deforma o Swagger, e o do Swagger não vaza para o resto da tela.
@@ -140,17 +140,21 @@ export function DocumentacaoApi() {
   const total = doc ? Object.values(doc.paths || {}).reduce((n, ops) => n + Object.keys(ops).length, 0) : 0;
   return (
     <div className="doc-api">
-      <div className="doc-api-barra">
-        <p className="ajuda">
-          Rotas da API no padrão OpenAPI (Swagger){doc ? `: ${total} rotas, versão ${doc.info?.version}` : ''}. Mostra o que cada rota
-          recebe e devolve, e permite testar. Para quem mantém o sistema ou vai integrar outro sistema a ele.
-        </p>
+      <div className="pagina-cabecalho">
+        <div>
+          <p className="rotulo">ADMINISTRAÇÃO</p>
+          <h1>Documentação da API</h1>
+          <p className="subtitulo">
+            Rotas da API no padrão OpenAPI (Swagger){doc ? `: ${total} rotas, versão ${doc.info?.version}` : ''}. Mostra o que cada rota
+            recebe e devolve, e permite testar. Para quem mantém o sistema ou vai integrar outro sistema a ele.
+          </p>
+        </div>
         {doc && (
-          <div className="acoes-cabecalho">
-            <Botao variante="secundario" pequeno icone={modo === 'swagger' ? 'lista' : 'codigo'} onClick={() => setModo(modo === 'swagger' ? 'lista' : 'swagger')}>
+          <div className="acoes-cabecalho doc-api-acoes">
+            <Botao variante="secundario" icone={modo === 'swagger' ? 'lista' : 'codigo'} onClick={() => setModo(modo === 'swagger' ? 'lista' : 'swagger')}>
               {modo === 'swagger' ? 'Ver lista simples' : 'Ver no Swagger'}
             </Botao>
-            <Botao variante="secundario" pequeno icone="baixar" onClick={baixarJson}>Baixar openapi.json</Botao>
+            <Botao variante="secundario" icone="baixar" onClick={baixarJson}>Baixar openapi.json</Botao>
           </div>
         )}
       </div>

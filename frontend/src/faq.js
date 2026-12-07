@@ -2,18 +2,20 @@
 // O texto segue o README (seção 5, "Como usar o sistema", e a seção 11, "Problemas comuns"):
 // quando uma regra do sistema mudar, atualize os dois.
 // Formato de cada resposta: lista de blocos. Texto simples vira parágrafo; { lista: [...] } vira lista;
-// { tabela: { cabecalho, linhas } } vira tabela. **assim** vira negrito.
+// { tabela: { cabecalho, linhas } } vira tabela; com tipo: 'status' a 1ª coluna vira o selo colorido do status,
+// com tipo: 'teclas' vira tecla. **assim** vira negrito.
+// Cada grupo tem um id (para o filtro), um ícone (nome em Comuns.jsx), a etapa (quando houver) e uma frase de resumo.
 
 export const FAQ = [
   {
-    grupo: 'Acesso e perfis',
+    id: 'acesso', grupo: 'Acesso e perfis', icone: 'cadeado', resumo: 'Perfis, senha, bloqueios e sessão.',
     perguntas: [
       {
         p: 'Qual a diferença entre os perfis Equipe e Administrador?',
         r: [
           { tabela: { cabecalho: ['Perfil', 'O que vê e faz'], linhas: [
             ['Equipe', 'Todas as licitações, com as quatro etapas completas. Exclui só as licitações que criou.'],
-            ['Administrador', 'Tudo o que a Equipe faz, mais os menus Uso das IAs, Usuários e Segurança, e a documentação da API.'],
+            ['Administrador', 'Tudo o que a Equipe faz, mais os menus Uso das IAs, Usuários, Segurança e API (Swagger).'],
           ] } },
           'O perfil se chama **Equipe**, e não "Licitante", porque pela Lei 14.133 licitante é a empresa que disputa.',
         ],
@@ -44,7 +46,7 @@ export const FAQ = [
     ],
   },
   {
-    grupo: 'Etapa 01: Documentos',
+    id: 'documentos', grupo: 'Documentos', etapa: '01', icone: 'documento', resumo: 'Criar a licitação, enviar edital e TR, acompanhar a leitura.',
     perguntas: [
       {
         p: 'Como começo uma licitação?',
@@ -74,7 +76,7 @@ export const FAQ = [
     ],
   },
   {
-    grupo: 'Etapa 02: Requisitos',
+    id: 'requisitos', grupo: 'Requisitos', etapa: '02', icone: 'lista', resumo: 'Validar o que a IA leu do edital e do TR.',
     perguntas: [
       {
         p: 'Por que um requisito não entrou na análise?',
@@ -91,7 +93,7 @@ export const FAQ = [
     ],
   },
   {
-    grupo: 'Etapa 03: Propostas',
+    id: 'propostas', grupo: 'Propostas', etapa: '03', icone: 'empresa', resumo: 'Conferir e corrigir o que veio de cada empresa.',
     perguntas: [
       {
         p: 'Como confiro o que o sistema leu de uma proposta?',
@@ -108,11 +110,11 @@ export const FAQ = [
     ],
   },
   {
-    grupo: 'Etapa 04: Resultados',
+    id: 'resultados', grupo: 'Resultados', etapa: '04', icone: 'grafico', resumo: 'Status, revisão, texto de recusa, PDF e ranking.',
     perguntas: [
       {
         p: 'O que significa cada status do checklist?',
-        r: [{ tabela: { cabecalho: ['Status', 'Quer dizer'], linhas: [
+        r: [{ tabela: { tipo: 'status', cabecalho: ['Status', 'Quer dizer'], linhas: [
           ['ATENDE', 'A proposta comprova o atendimento.'],
           ['NÃO ATENDE', 'A proposta mostra algo incompatível (ou, com a chave ligada, não informa).'],
           ['NÃO COMPROVADO', 'A proposta não traz a informação (etiqueta faltante).'],
@@ -153,8 +155,9 @@ export const FAQ = [
         p: 'Tem jeito de revisar mais rápido?',
         r: [
           'Use o filtro **só o que falta revisar**, marque várias linhas e use a barra **Confirmar sugestão**, **Marcar como Atende** ou **Marcar como Não atende**. Um parecer já escrito não é apagado.',
-          { tabela: { cabecalho: ['Tecla (clique na tabela antes)', 'Faz'], linhas: [
-            ['↑ ↓ (ou J K)', 'Navega entre as linhas'], ['Espaço', 'Seleciona a linha'], ['A / N', 'Marca como Atende / Não atende'],
+          'Atalhos de teclado (clique na tabela antes):',
+          { tabela: { tipo: 'teclas', cabecalho: ['Tecla', 'Faz'], linhas: [
+            ['↑ ↓ ou J K', 'Navega entre as linhas'], ['Espaço', 'Seleciona a linha'], ['A ou N', 'Marca como Atende / Não atende'],
             ['C', 'Confirma a sugestão do sistema'], ['R ou Enter', 'Abre a revisão com parecer'], ['V', 'Ver no PDF'],
           ] } },
         ],
@@ -177,7 +180,7 @@ export const FAQ = [
     ],
   },
   {
-    grupo: 'Problemas comuns',
+    id: 'problemas', grupo: 'Problemas comuns', icone: 'alerta', resumo: 'Mensagens de erro e o que fazer.',
     perguntas: [
       {
         p: 'Apareceu "O sistema não está respondendo agora".',

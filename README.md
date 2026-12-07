@@ -427,7 +427,7 @@ O botão **Histórico**, no topo da licitação, mostra quem fez o quê e quando
 
 | Perfil | O que vê e faz |
 |---|---|
-| **Administrador** | Todas as licitações (com "Criado por"), os menus **Uso das IAs**, **Usuários** e **Segurança**, e a aba **API (Swagger)** do FAQ |
+| **Administrador** | Todas as licitações (com "Criado por"), os menus **Uso das IAs**, **Usuários**, **Segurança** e **API (Swagger)** |
 | **Equipe** | Todas as licitações, com as quatro etapas completas; exclui só as que criou. (O nome não é "Licitante" porque, pela Lei 14.133, licitante é a empresa que disputa.) |
 
 No menu **Usuários** (só administrador):
@@ -473,9 +473,11 @@ Painel no estilo do Wordfence, no menu **Segurança** (o número vermelho no men
 
 ### Ajuda › FAQ
 
-Último item do menu, para todos os perfis. Reúne as **perguntas frequentes** sobre o uso do sistema, na ordem das etapas da licitação, com um campo para procurar por palavra. As perguntas ficam em `frontend/src/faq.js`: quando uma regra desta seção 5 mudar, atualize o FAQ junto.
+Último item do menu, para todos os perfis. Reúne as **perguntas frequentes** sobre o uso do sistema, separadas por assunto e pelas etapas da licitação, com um campo para procurar por palavra (sem ligar para acento) e atalhos para as dúvidas mais procuradas. As perguntas ficam em `frontend/src/faq.js`: quando uma regra desta seção 5 mudar, atualize o FAQ junto.
 
-O administrador vê também a aba **API (Swagger)**: as rotas da API agrupadas por assunto, com os campos de cada pedido e de cada resposta, e o botão **Try it out › Execute** para testar cada rota com a própria sessão.
+### API (Swagger)
+
+Menu só do administrador, junto de Uso das IAs, Usuários e Segurança. Mostra as rotas da API agrupadas por assunto, com os campos de cada pedido e de cada resposta, e o botão **Try it out › Execute** para testar cada rota com a própria sessão.
 
 - As chamadas mexem nos **dados de verdade**. Para testar à vontade, use o ambiente de homologação.
 - **Baixar openapi.json** gera o arquivo para importar no Postman, no Insomnia ou num gerador de cliente.
@@ -796,5 +798,3 @@ $env:PDFS_DIR = "C:\caminho\para\os\pdfs"; python -m unittest discover -s testes
 ## Licença
 
 Distribuído sob a licença **Apache 2.0**. Veja o arquivo [`LICENSE`](LICENSE).
-
-# Teste de comentário do Diego Monteiro
