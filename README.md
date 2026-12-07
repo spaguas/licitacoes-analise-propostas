@@ -796,3 +796,5 @@ $env:PDFS_DIR = "C:\caminho\para\os\pdfs"; python -m unittest discover -s testes
 ## Licença
 
 Distribuído sob a licença **Apache 2.0**. Veja o arquivo [`LICENSE`](LICENSE).
+
+# Teste de comentário do Diego Monteiro
